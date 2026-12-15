@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Моя полиця</title>
+<title>Ще одну</title>
 <meta name="theme-color" content="#F7F1E3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Моя полиця">
+<meta name="apple-mobile-web-app-title" content="Ще одну">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -55,6 +55,7 @@ nav .on{background:var(--btn);color:var(--btnfg);font-weight:600}
 .pr input{text-align:center;font-size:20px;font-weight:600}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--hd);outline-offset:2px}
 main{position:relative;z-index:1}
+.pin{position:fixed;inset:0;background:var(--bg);color:var(--ink);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);overflow-y:auto;box-sizing:border-box}
 #wp{position:fixed;inset:-20px;z-index:0}
 .av{border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--mut);font-weight:600}
 input[type=range]{padding:0;border:0;background:none}
@@ -92,8 +93,8 @@ function statsV(){
 }
 function hp(p){return crypto.subtle.digest('SHA-256',new TextEncoder().encode('polytsia:'+p)).then(function(h){return Array.from(new Uint8Array(h)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('')})}
 S.lock=!!SET.pin;S.lk={c:'',m:''};
-function kp(n,msg,title,close){return `<div style='text-align:center;padding-top:40px'><h1 style='font-size:21px'>${title}</h1><div class='mut' style='min-height:20px;margin-top:6px'>${msg||''}</div><div style='font-size:28px;letter-spacing:10px;margin:16px 0;color:var(--hd)'>${'●'.repeat(n)}${'○'.repeat(4-n)}</div><div style='display:grid;grid-template-columns:repeat(3,72px);gap:12px;justify-content:center'>${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(function(k){return k===''?'<span></span>':`<button class='plus' style='width:72px;height:72px;font-size:24px' data-a='pk' data-v='${k==='⌫'?'del':k}' aria-label='${k==='⌫'?'Видалити цифру':k}'>${k}</button>`}).join('')}</div>${close?`<button class='chip' style='margin-top:24px' data-a='pcancel'>Скасувати</button>`:''}</div>`}
-function pSheet(){var p=S.ps;return `<div class='ov'><div class='sh' style='border-radius:0;height:100%;max-height:100%' data-stop='1'>${kp(p.c.length,p.m,p.st==1?'Новий PIN':'Повтори PIN',1)}</div></div>`}
+function kp(n,msg,title,close){return `<div style='text-align:center'><h1 style='font-size:21px'>${title}</h1><div class='mut' style='min-height:20px;margin-top:6px'>${msg||''}</div><div style='font-size:28px;letter-spacing:10px;margin:16px 0;color:var(--hd)'>${'●'.repeat(n)}${'○'.repeat(4-n)}</div><div style='display:grid;grid-template-columns:repeat(3,72px);gap:12px;justify-content:center'>${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(function(k){return k===''?'<span></span>':`<button class='plus' style='width:72px;height:72px;font-size:24px' data-a='pk' data-v='${k==='⌫'?'del':k}' aria-label='${k==='⌫'?'Видалити цифру':k}'>${k}</button>`}).join('')}</div>${close?`<button class='chip' style='margin-top:24px' data-a='pcancel'>Скасувати</button>`:''}</div>`}
+function pSheet(){var p=S.ps;return `<div class='pin'>${kp(p.c.length,p.m,p.st==1?'Новий PIN':'Повтори PIN',1)}</div>`}
 function pinV(){return `<h2>Захист</h2><div class='card'>${SET.pin?`<div class='mut'>PIN увімкнено. Застосунок блокується, коли ти виходиш із нього.</div><button class='chip' style='margin-top:10px' data-a='prm'>Вимкнути PIN</button>`:`<div class='mut'>Захисти щоденник і список чотиризначним PIN.</div><button class='chip' style='margin-top:10px' data-a='pset'>Встановити PIN</button>`}<div class='mut' style='margin-top:10px'>Якщо забудеш PIN, відновити його не вийде. Тому зроби резервну копію.</div></div>`}
 function pAct(a,v){
  if(a=='pset'){S.ps={st:1,f:'',c:'',m:''};render();return 1}
@@ -140,7 +141,7 @@ function backupV(){
  return `<h2>Резервна копія</h2><div class='card'><div class='mut'>Остання копія: ${last}</div><div class='row' style='margin-top:10px;flex-wrap:wrap'><button class='chip' data-a='bksave'>Зберегти копію</button><button class='chip' data-a='bkload'>Завантажити з копії</button></div>${S.bkm?`<div style='margin-top:10px'>${esc(S.bkm)}</div>`:''}${S.imp?`<div class='card' style='background:var(--soft);margin-top:10px'><div>У копії: тайтлів ${S.imp.items.length}, записів щоденника ${(S.imp.diary||[]).length}. Поточні дані буде замінено.</div><button class='big' data-a='bkapply'>Замінити даними з копії</button><button class='big ghost' data-a='bkcancel'>Скасувати</button></div>`:''}</div>`;
 }
 function bkSave(){
- var name='polytsia-'+today()+'.json',blob=new Blob([JSON.stringify({v:1,at:new Date().toISOString(),items:S.items,diary:S.diary,set:SET,log:S.log,img:IMG})],{type:'application/json'});
+ var name='shche-odnu-'+today()+'.json',blob=new Blob([JSON.stringify({v:1,at:new Date().toISOString(),items:S.items,diary:S.diary,set:SET,log:S.log,img:IMG})],{type:'application/json'});
  var fin=function(){SET.bk=Date.now();saveSet();S.bkm='Копію збережено.';render()};
  var fb=function(){var f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(fin).catch(function(er){if(er&&er.name!='AbortError'){S.bkm='Не вдалося зберегти файл. Спробуй ще раз.';render()}});return}var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();fin()};
  if(window.claude&&claude.use){claude.use('downloads').then(function(d){if(!d)return fb();return d.save({filename:name,data:blob}).then(fin)}).catch(function(er){if(er&&er.code=='declined')return;S.bkm='Не вдалося зберегти файл. Спробуй ще раз.';render()})}else fb();
@@ -206,8 +207,48 @@ function sn(k,kind){if(k=='waiting')return kind=='anime'?null:L().wt;return ST[k
 function keys(kind){return Object.keys(ST).filter(function(k){return sn(k,kind)})}
 function find(id){return S.items.filter(function(x){return x.id==id})[0]}
 function unit(it){return it.kind=='anime'?L().au:L().ru}
-function sub(it){return unit(it)+' '+it.progress+(it.total?' з '+it.total:'')}
-function bump(it,d){var b0=+it.progress||0;bump0(it,d);logP(it,(+it.progress||0)-b0)}
+function isM(it){return it.kind=='anime'&&it.type=='multi'&&it.seasons&&it.seasons.length>0}
+function isF(it){return it.kind=='anime'&&it.type=='movie'}
+function curS(it){return it.seasons[Math.min(it.cs||0,it.seasons.length-1)]}
+function sync(it){if(!isM(it))return;var p=0,t=0,ok=true;it.seasons.forEach(function(s){p+=+s.progress||0;t+=+s.total||0;if(!(+s.total))ok=false});it.progress=p;it.total=ok?t:0}
+function bumpM(it,d){
+ var s=curS(it);s.progress=Math.max(0,(+s.progress||0)+d);
+ if(+s.total&&s.progress>s.total)s.progress=+s.total;
+ it.upd=Date.now();
+ if(d>0&&(it.status=='waiting'||it.status=='planned'||it.status=='paused'))it.status='current';
+ sync(it);
+ if(d>0&&+s.total&&s.progress>=s.total){var cs=Math.min(it.cs||0,it.seasons.length-1);if(cs<it.seasons.length-1)it.cs=cs+1;else if(it.total&&it.progress>=it.total)it.status='done'}
+ save();
+}
+function togF(it){if((+it.progress||0)>=1){it.progress=0;it.status='planned'}else{it.progress=1;it.total=1;it.status='done'}it.upd=Date.now();save()}
+function setType(it,ty){
+ if(ty=='multi'&&!isM(it)){it.seasons=[{n:1,total:+it.total||0,progress:+it.progress||0}];it.cs=0}
+ if(ty!='multi'&&it.seasons){sync(it);delete it.seasons;delete it.cs}
+ if(ty=='movie'){it.total=1;it.progress=it.status=='done'?1:0}
+ it.type=ty;it.upd=Date.now();
+}
+function sAct(a,v,it){
+ if(a=='ssel'){it.cs=+v;S.dsn=false;render();return 1}
+ if(a=='sadd'){it.seasons.push({n:it.seasons.length+1,total:0,progress:0});it.cs=it.seasons.length-1;S.dsn=false;sync(it);save();render();return 1}
+ if(a=='sdel'){if(S.dsn){var cs=Math.min(it.cs||0,it.seasons.length-1);it.seasons.splice(cs,1);it.seasons.forEach(function(x,i){x.n=i+1});it.cs=Math.max(0,cs-1);S.dsn=false;sync(it);save()}else S.dsn=true;render();return 1}
+ return 0}
+function progBlock(it){
+ var h='',id=it.id;
+ if(it.kind=='anime')h+='<label>Тип</label><select data-f="type" data-id="'+id+'">'+opts([['one','Один сезон'],['multi','Кілька сезонів'],['movie','Фільм'],['ova','OVA']],it.type||'one')+'</select>';
+ if(isF(it))return h+'<button class="big" data-a="bump" data-id="'+id+'">'+((+it.progress||0)>=1?'Переглянуто. Зняти відмітку':'Відмітити як переглянуте')+'</button>';
+ if(isM(it)){
+  var cs=Math.min(it.cs||0,it.seasons.length-1),s=it.seasons[cs];
+  h+='<label>Сезони</label><div class="chips" style="flex-wrap:wrap;overflow:visible">'+it.seasons.map(function(x,i){return '<button class="chip'+(i==cs?' on':'')+'" data-a="ssel" data-v="'+i+'" data-id="'+id+'">С'+(x.n||i+1)+'</button>'}).join('')+'<button class="chip" data-a="sadd" data-id="'+id+'" aria-label="Додати сезон">+</button></div>';
+  h+='<label>Сезон '+(s.n||cs+1)+': серія</label><div class="pr"><button data-a="minus" data-id="'+id+'" aria-label="Мінус один">−</button><input type="number" min="0" inputmode="numeric" value="'+(+s.progress||0)+'" data-f="sp" data-id="'+id+'"><button data-a="bump2" data-id="'+id+'" aria-label="Плюс один">+</button></div>';
+  h+='<label>Серій у сезоні (якщо відомо)</label><input type="number" min="0" inputmode="numeric" value="'+(s.total||'')+'" data-f="stot" data-id="'+id+'">';
+  h+='<div class="mut" style="margin-top:8px">Разом: '+it.progress+(it.total?' з '+it.total:'')+' серій</div>';
+  if(it.seasons.length>1)h+='<button class="chip" style="margin-top:8px" data-a="sdel" data-id="'+id+'">'+(S.dsn?'Точно видалити сезон? Натисни ще раз':'Видалити сезон '+(s.n||cs+1))+'</button>';
+  return h}
+ return h+'<label>'+unit(it)+'</label><div class="pr"><button data-a="minus" data-id="'+id+'" aria-label="Мінус один">−</button><input id="pg" type="number" min="0" inputmode="numeric" value="'+it.progress+'" data-f="progress" data-id="'+id+'"><button data-a="bump2" data-id="'+id+'" aria-label="Плюс один">+</button></div><label>Всього (якщо відомо)</label><input type="number" min="0" inputmode="numeric" value="'+(it.total||'')+'" data-f="total" data-id="'+id+'">';
+}
+function sub(it){if(isF(it))return (+it.progress||0)>=1?'Переглянуто':'Не переглянуто';if(isM(it)){var s=curS(it);return 'С'+(s.n||1)+' · серія '+(+s.progress||0)+(+s.total?' з '+s.total:'')}return unit(it)+' '+it.progress+(it.total?' з '+it.total:'')}
+
+function bump(it,d){var b0=+it.progress||0;if(isF(it))togF(it);else if(isM(it))bumpM(it,d);else bump0(it,d);logP(it,(+it.progress||0)-b0)}
 function bump0(it,d){
   it.progress=Math.max(0,(+it.progress||0)+d);it.upd=Date.now();
   if(d>0){if(it.status=='waiting'||it.status=='planned'||it.status=='paused')it.status='current';
@@ -215,8 +256,10 @@ function bump0(it,d){
   save();
 }
 function row(it){
-  var pct=it.total?Math.min(100,Math.round(it.progress/it.total*100)):0;
-  return '<div class="item row" data-a="open" data-id="'+it.id+'">'+cvh(it)+'<div style="flex:1;min-width:0"><div class="t">'+esc(it.title)+(it.fav?' ♥':'')+'</div><div class="mut">'+sub(it)+'</div>'+(it.total?'<div class="bar"><i style="width:'+pct+'%"></i></div>':'')+'<span class="tag">'+esc(sn(it.status,it.kind))+'</span>'+(it.source?' <span class="tag">'+esc(it.source)+'</span>':'')+'</div><button class="plus" data-a="bump" data-id="'+it.id+'" aria-label="Додати одиницю прогресу">+1</button></div>';
+  var sp=isM(it)?curS(it):it;var pct=+sp.total?Math.min(100,Math.round((+sp.progress||0)/sp.total*100)):0;
+  var tg=it.type=='ova'?' <span class="tag">OVA</span>':it.type=='movie'?' <span class="tag">Фільм</span>':'';
+  var bt=isF(it)?((+it.progress||0)>=1?'✓':'○'):'+1';
+  return '<div class="item row" data-a="open" data-id="'+it.id+'">'+cvh(it)+'<div style="flex:1;min-width:0"><div class="t">'+esc(it.title)+(it.fav?' ♥':'')+'</div><div class="mut">'+sub(it)+'</div>'+(+sp.total&&!isF(it)?'<div class="bar"><i style="width:'+pct+'%"></i></div>':'')+(isM(it)?'<div class="mut">Усього '+it.progress+(it.total?' з '+it.total:'')+'</div>':'')+'<span class="tag">'+esc(sn(it.status,it.kind))+'</span>'+tg+(it.source?' <span class="tag">'+esc(it.source)+'</span>':'')+'</div><button class="plus" data-a="bump" data-id="'+it.id+'" aria-label="Відмітити прогрес">'+bt+'</button></div>';
 }
 function hero(it){
   var pct=it.total?Math.min(100,Math.round(it.progress/it.total*100)):0;
@@ -239,7 +282,7 @@ function homeBody(){
   return h;
 }
 function home(){
-  return '<div class="row" style="justify-content:space-between"><div><div class="mut hm">Вітаю'+(SET.name?', '+esc(SET.name):'')+'</div><h1>Моя полиця</h1></div>'+avH(42)+'</div><div style="margin:14px 0 4px"><input id="q" type="search" placeholder="Знайти або додати тайтл" value="'+esc(S.q)+'" autocomplete="off"></div>'+bkNote()+'<div id="res">'+homeBody()+'</div>';
+  return '<div class="row" style="justify-content:space-between"><div><div class="mut hm">Вітаю'+(SET.name?', '+esc(SET.name):'')+'</div><h1>Ще одну</h1></div>'+avH(42)+'</div><div style="margin:14px 0 4px"><input id="q" type="search" placeholder="Знайти або додати тайтл" value="'+esc(S.q)+'" autocomplete="off"></div>'+bkNote()+'<div id="res">'+homeBody()+'</div>';
 }
 function lib(){
   var ks=keys(S.kind);
@@ -261,8 +304,7 @@ function sheet(){
   var sr=opts(srcs(it.kind).map(function(s){return [s,s||'Не вказано']}),it.source||'');
   return '<div class="ov" data-a="close"><div class="sh" data-stop="1"><div class="row" style="justify-content:space-between"><h1 style="font-size:21px">'+esc(it.title)+'</h1><button class="chip" data-a="close">Закрити</button></div>'
   +'<label>Обкладинка</label><div class="row">'+cvh(it,'width:64px;height:92px')+'<div style="flex:1"><button class="chip" data-a="pickcover" data-id="'+it.id+'">Обрати з галереї</button>'+(IMG['c:'+it.id]?' <button class="chip" data-a="rmcover" data-id="'+it.id+'">Прибрати</button>':'')+'</div></div>'
-  +'<label>'+unit(it)+'</label><div class="pr"><button data-a="minus" data-id="'+it.id+'" aria-label="Мінус один">−</button><input id="pg" type="number" min="0" inputmode="numeric" value="'+it.progress+'" data-f="progress" data-id="'+it.id+'"><button data-a="bump2" data-id="'+it.id+'" aria-label="Плюс один">+</button></div>'
-  +'<label>Всього (якщо відомо)</label><input type="number" min="0" inputmode="numeric" value="'+(it.total||'')+'" data-f="total" data-id="'+it.id+'">'
+  +progBlock(it)
   +'<label>Статус</label><select data-f="status" data-id="'+it.id+'">'+st+'</select>'
   +'<label>Оцінка</label><select data-f="rating" data-id="'+it.id+'">'+rt+'</select>'
   +'<label>Де '+(it.kind=='anime'?'дивлюсь':'читаю')+'</label><select data-f="source" data-id="'+it.id+'">'+sr+'</select>'
@@ -276,14 +318,15 @@ function addSheet(){
   var k=S.ak;
   return '<div class="ov" data-a="closeadd"><div class="sh" data-stop="1"><div class="row" style="justify-content:space-between"><h1 style="font-size:21px">Новий тайтл</h1><button class="chip" data-a="closeadd">Закрити</button></div>'
   +'<div class="seg"><button class="'+(k=='anime'?'on':'')+'" data-a="ak" data-v="anime">'+L().a+'</button><button class="'+(k=='read'?'on':'')+'" data-a="ak" data-v="read">'+L().r+'</button></div>'
+  +(k=='anime'?'<label>Тип</label><select id="nty">'+opts([['one','Один сезон'],['multi','Кілька сезонів'],['movie','Фільм'],['ova','OVA']],S.nty||'one')+'</select>':'')
   +'<label>Назва</label><input id="nt" type="text" value="'+esc(S.nt||'')+'" placeholder="Як звикла, наприклад російською">'
-  +'<label>Скільки '+(k=='anime'?L().ap:L().rp)+' всього (якщо знаєш)</label><input id="ntot" type="number" min="0" inputmode="numeric">'
+  +((k=='anime'&&S.nty=='movie')?'':'<label>'+(k=='anime'&&S.nty=='multi'?'Скільки серій у першому сезоні (якщо знаєш)':'Скільки '+(k=='anime'?L().ap:L().rp)+' всього (якщо знаєш)')+'</label><input id="ntot" type="number" min="0" inputmode="numeric">')
   +'<label>Статус</label><select id="nst">'+opts(keys(k).map(function(x){return [x,sn(x,k)]}),'planned')+'</select>'
   +'<label>Де '+(k=='anime'?'дивлюсь':'читаю')+'</label><select id="nsrc">'+opts(srcs(k).map(function(s){return [s,s||'Не вказано']}),'')+'</select>'
   +'<button class="big" data-a="addsave">Додати до бібліотеки</button></div></div>';
 }
 function placeholder(name){return '<h1>'+name+'</h1><div class="empty">Цей розділ додамо наступним кроком.</div>'}
-function render(){if(S.lock){$('app').innerHTML='<main>'+kp(S.lk.c.length,S.lk.m,'Введи PIN',0)+'</main>';return}
+function render(){if(S.lock){$('app').innerHTML='<div class="pin">'+kp(S.lk.c.length,S.lk.m,'Введи PIN',0)+'</div>';return}
   var h=S.tab=='home'?home():S.tab=='lib'?lib():S.tab=='diary'?diaryV():profile();
   var o=document.querySelector('.sh'),sc=o?o.scrollTop:0;$('app').innerHTML='<main>'+h+'</main>'+nav()+(S.open?sheet():'')+(S.add?addSheet():'')+(S.dr?dSheet():'')+(S.ps?pSheet():'');var n=document.querySelector('.sh');if(n)n.scrollTop=sc;
 }
@@ -293,7 +336,7 @@ document.addEventListener('click',function(e){
   if(a=='close'&&e.target.closest('[data-stop]')&&t.classList.contains('ov'))return;
   if(a=='closeadd'&&e.target.closest('[data-stop]')&&t.classList.contains('ov'))return;
   if(a=='dclose'&&e.target.closest('[data-stop]')&&t.classList.contains('ov'))return;
-  if(dAct(a,v,id)||pAct(a,v))return;
+  if(dAct(a,v,id)||pAct(a,v)||sAct(a,v,it))return;
   if(a=='lib'){SET.lib=v;saveSet();S.flt='all';render();return}
   if(a=='pickavatar'){pick(240,240,.8,'avatar',render);return}
   if(a=='pickwp'){pick(1000,0,.72,'wp',function(){applyTheme();render()});return}
@@ -311,14 +354,18 @@ document.addEventListener('click',function(e){
   if(a=='bump2'){bump(it,1);render();return}
   if(a=='fav'){it.fav=!it.fav;save();render();return}
   if(a=='del'){if(S.del){idel('c:'+id);S.items=S.items.filter(function(x){return x.id!=id});S.open=null;S.del=false;save()}else S.del=true;render();return}
-  if(a=='addopen'){S.add=true;S.nt='';S.ak=S.tab=='lib'?S.kind:'anime';render();return}
-  if(a=='addq'){S.add=true;S.nt=S.q.trim();S.ak='anime';render();return}
+  if(a=='addopen'){S.add=true;S.nt='';S.nty='one';S.ak=S.tab=='lib'?S.kind:'anime';render();return}
+  if(a=='addq'){S.add=true;S.nt=S.q.trim();S.nty='one';S.ak='anime';render();return}
   if(a=='closeadd'){S.add=false;render();return}
   if(a=='ak'){S.nt=$('nt').value;S.ak=v;render();return}
   if(a=='addsave'){
     var title=$('nt').value.trim();if(!title){$('nt').focus();return}
     var k=S.ak,tot=parseInt($('ntot').value,10)||0,stt=$('nst').value;
-    S.items.push({id:Date.now().toString(36),kind:k,title:title,total:tot,progress:0,status:stt,rating:'',fav:false,note:'',source:$('nsrc').value,url:'',col:S.items.length,upd:Date.now()});
+    var ty=k=='anime'?($('nty')?$('nty').value:'one'):'';tot=$('ntot')?(parseInt($('ntot').value,10)||0):0;
+    var item={id:Date.now().toString(36),kind:k,type:ty,title:title,total:tot,progress:0,status:stt,rating:'',fav:false,note:'',source:$('nsrc').value,url:'',col:S.items.length,upd:Date.now()};
+    if(ty=='multi'){item.seasons=[{n:1,total:tot,progress:0}];item.cs=0;sync(item)}
+    if(ty=='movie')item.total=1;
+    S.items.push(item);
     save();S.add=false;S.q='';render();return;
   }
 });
@@ -332,14 +379,16 @@ document.addEventListener('input',function(e){
   if(t.dataset&&t.dataset.f&&(t.tagName=='INPUT'||t.tagName=='TEXTAREA')){
     var it=find(t.dataset.id);if(!it)return;
     var f=t.dataset.f;
+    if(f=='sp'||f=='stot'){var ss=curS(it);ss[f=='sp'?'progress':'total']=Math.max(0,parseInt(t.value,10)||0);sync(it);it.upd=Date.now();save();return}
     if(f=='progress'||f=='total')it[f]=Math.max(0,parseInt(t.value,10)||0);else it[f]=t.value;
     it.upd=Date.now();save();
   }
 });
 document.addEventListener('change',function(e){
   var t=e.target;
+  if(t.id=='nty'){S.nt=$('nt').value;S.nty=t.value;render();return}
   if(t.id=='dsel'){if(t.value&&S.dr.titles.indexOf(t.value)<0)S.dr.titles.push(t.value);render();return}
-  if(t.tagName=='SELECT'&&t.dataset.f){var it=find(t.dataset.id);if(!it)return;it[t.dataset.f]=t.value;it.upd=Date.now();save();render()}
+  if(t.tagName=='SELECT'&&t.dataset.f){var it=find(t.dataset.id);if(!it)return;if(t.dataset.f=='type')setType(it,t.value);else it[t.dataset.f]=t.value;it.upd=Date.now();save();render()}
 });
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 applyTheme();render();loadImgs();
