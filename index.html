@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{--bg:#F7F1E3;--card:#FFFBF2;--ink:#3A2A2A;--mut:#8A7A72;--hd:#6B3A3A;--btn:#6B3A3A;--btnfg:#F9C6D8;--pink:#F9C6D8;--sage:#A3B37A;--soft:#EDE4CE;--hero:#F9C6D8;--herofg:#6B3A3A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#EFE8D8;--card:#F8F3E6;--ink:#3A2A2A;--mut:#8A7A72;--hd:#6B3A3A;--btn:#6B3A3A;--btnfg:#F9C6D8;--pink:#F9C6D8;--sage:#A3B37A;--soft:#E7DDC6;--hero:#F9C6D8;--herofg:#6B3A3A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241C1C;--card:#322727;--ink:#F3E9DD;--mut:#B3A196;--hd:#F9C6D8;--btn:#F9C6D8;--btnfg:#3A2A2A;--soft:#3A2F2F;--hero:#5A3345;--herofg:#F9C6D8}}
 :root[data-theme="dark"]{--bg:#241C1C;--card:#322727;--ink:#F3E9DD;--mut:#B3A196;--hd:#F9C6D8;--btn:#F9C6D8;--btnfg:#3A2A2A;--soft:#3A2F2F;--hero:#5A3345;--herofg:#F9C6D8}
 html,body{margin:0;height:100%}
@@ -60,7 +60,13 @@ main{position:relative;z-index:1}
 .av{border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--mut);font-weight:600}
 input[type=range]{padding:0;border:0;background:none}
 .sw{width:34px;height:34px;border-radius:50%;border:0;cursor:pointer}.sw.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--hd)}
-body.wp{--card:rgba(255,251,242,.9)}body.wp.dk{--card:rgba(50,39,39,.86)}
+.cw{display:inline-block;width:34px;height:34px;border-radius:50%;background:conic-gradient(#f66,#fd6,#6d6,#6dd,#66f,#d6d,#f66);padding:3px;box-sizing:border-box}.cw.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--hd)}
+.cw input{width:100%;height:100%;border:0;padding:0;border-radius:50%;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+.cw input::-webkit-color-swatch-wrapper{padding:0}.cw input::-webkit-color-swatch{border:0;border-radius:50%}.cw input::-moz-color-swatch{border:0;border-radius:50%}
+body.wp{--card:rgba(248,243,230,var(--al,.78))}body.wp.dk{--card:rgba(50,39,39,var(--al,.78))}
+body.bk{--bg:#000;--card:#111;--soft:#1D1D1D;--mut:#9C9C9C;--ink:#F0F0F0}body.bk.wp{--card:rgba(0,0,0,var(--al,.78))}
+body.bk .card,body.bk .item,body.bk nav{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+body.wp .card,body.wp .item,body.wp nav,body.wp .chip{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 body.wp main>h1,body.wp main>h2,body.wp .row>div>h1,body.wp main h2{color:#fff}body.wp .hm{color:#EDE4D0}
 .ph2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0}.ph2>div{aspect-ratio:1;border-radius:14px;background-size:cover;background-position:center;position:relative}.ph2>div:only-child{grid-column:1/-1;aspect-ratio:16/10}
 .x{position:absolute;top:6px;right:6px;border:0;border-radius:50%;width:28px;height:28px;background:rgba(0,0,0,.55);color:#fff;cursor:pointer}
@@ -68,6 +74,8 @@ body.wp main>h1,body.wp main>h2,body.wp .row>div>h1,body.wp main h2{color:#fff}b
 </head>
 <body>
 <div id="wp"></div><div id="app"></div>
+<input type="file" id="fp" accept="image/*" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0" tabindex="-1" aria-hidden="true">
+<input type="file" id="fb" accept=".json,application/json" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0" tabindex="-1" aria-hidden="true">
 <script>
 var K='polytsia-v1',S={items:[],tab:'home',kind:'anime',flt:'all',q:'',open:null,add:false,del:false,ak:'anime'};
 try{var raw=localStorage.getItem(K);if(raw)S.items=JSON.parse(raw)||[]}catch(e){}
@@ -146,7 +154,7 @@ function bkSave(){
  var fb=function(){var f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(fin).catch(function(er){if(er&&er.name!='AbortError'){S.bkm='Не вдалося зберегти файл. Спробуй ще раз.';render()}});return}var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();fin()};
  if(window.claude&&claude.use){claude.use('downloads').then(function(d){if(!d)return fb();return d.save({filename:name,data:blob}).then(fin)}).catch(function(er){if(er&&er.code=='declined')return;S.bkm='Не вдалося зберегти файл. Спробуй ще раз.';render()})}else fb();
 }
-function bkPick(){var i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=function(){var f=i.files&&i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!Array.isArray(d.items))throw 0;S.imp=d;S.bkm=''}catch(e){S.imp=null;S.bkm='Це не схоже на файл резервної копії.'}render()};r.readAsText(f)};i.click()}
+function bkPick(){var i=$('fb');i.value='';i.click()}
 function bkApply(){var d=S.imp;if(!d)return;
  S.items=d.items;S.log=Array.isArray(d.log)?d.log:[];saveL();S.diary=Array.isArray(d.diary)?d.diary:[];if(d.set)Object.assign(SET,d.set);
  Object.keys(IMG).forEach(function(k){idel(k)});IMG={};
@@ -175,16 +183,28 @@ var DB;function idb(){return new Promise(function(ok,no){if(DB)return ok(DB);try
 function iput(k,v){return idb().then(function(d){return new Promise(function(ok,no){var t=d.transaction('i','readwrite');t.objectStore('i').put(v,k);t.oncomplete=ok;t.onerror=no})})}
 function idel(k){delete IMG[k];return idb().then(function(d){d.transaction('i','readwrite').objectStore('i').delete(k)}).catch(function(){})}
 function loadImgs(){idb().then(function(d){var c=d.transaction('i').objectStore('i').openCursor();c.onsuccess=function(){var cu=c.result;if(cu){IMG[cu.key]=cu.value;cu.continue()}else{applyTheme();render()}}}).catch(function(){})}
-function proc(file,w,h,q,cb){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var cw=w,ch=h;if(!h){var k=Math.min(1,w/Math.max(im.width,im.height));cw=Math.round(im.width*k);ch=Math.round(im.height*k)}var c=document.createElement('canvas');c.width=cw;c.height=ch;var x=c.getContext('2d');var sc=Math.max(cw/im.width,ch/im.height),dw=im.width*sc,dh=im.height*sc;x.drawImage(im,(cw-dw)/2,(ch-dh)/2,dw,dh);cb(c.toDataURL('image/jpeg',q))};im.src=fr.result};fr.readAsDataURL(file)}
-function pick(w,h,q,key,done){var i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=function(){var f=i.files&&i.files[0];if(!f)return;proc(f,w,h,q,function(u){IMG[key]=u;iput(key,u).catch(function(){});done()})};i.click()}
+function proc(file,w,h,q,cb){var fr=new FileReader();fr.onload=function(){var im=new Image();im.onerror=function(){S.bkm='Не вдалося відкрити це фото. Спробуй інше.';render()};im.onload=function(){var cw=w,ch=h;if(!h){var k=Math.min(1,w/Math.max(im.width,im.height));cw=Math.round(im.width*k);ch=Math.round(im.height*k)}var c=document.createElement('canvas');c.width=cw;c.height=ch;var x=c.getContext('2d');var sc=Math.max(cw/im.width,ch/im.height),dw=im.width*sc,dh=im.height*sc;x.drawImage(im,(cw-dw)/2,(ch-dh)/2,dw,dh);cb(c.toDataURL('image/jpeg',q))};im.src=fr.result};fr.readAsDataURL(file)}
+var PK=null;function pick(w,h,q,key,done){PK={w:w,h:h,q:q,key:key,done:done};var i=$('fp');i.value='';i.click()}
+function hx(c){var n=parseInt(c.slice(1),16);return [n>>16&255,n>>8&255,n&255]}
+function rg(a){return '#'+a.map(function(v){return ('0'+Math.round(v).toString(16)).slice(-2)}).join('')}
+function mix(c,w,t){var a=hx(c),b=hx(w);return rg(a.map(function(v,i){return v+(b[i]-v)*t}))}
+function lum(c){var a=hx(c).map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*a[0]+.7152*a[1]+.0722*a[2]}
 function applyTheme(){
- var dk=SET.mode=='dark'||(SET.mode=='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
- var r=document.documentElement,p=PAL[SET.pal]||PAL.cherry,s=r.style;
- r.setAttribute('data-theme',dk?'dark':'light');s.setProperty('--sage',p[2]);
- if(dk){s.setProperty('--btn',p[1]);s.setProperty('--btnfg','#2A1F1F');s.setProperty('--hd',p[1]);s.setProperty('--hero',p[0]);s.setProperty('--herofg',p[1])}
- else{s.setProperty('--btn',p[0]);s.setProperty('--btnfg',p[1]);s.setProperty('--hd',p[0]);s.setProperty('--hero',p[1]);s.setProperty('--herofg',p[0])}
+ var dk=SET.mode=='dark'||SET.mode=='black'||(SET.mode=='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+ var r=document.documentElement,s=r.style,p=PAL[SET.pal]||PAL.cherry,cu=SET.pal=='custom'&&SET.custom,c=SET.custom||'#C99A94';
+ r.setAttribute('data-theme',dk?'dark':'light');
+ var acc,fg,hd,hero,herofg,prog;
+ if(cu){var l=lum(c);
+  if(dk){acc=l<.4?mix(c,'#ffffff',.5):c;fg='#2A1F1F';hd=acc;hero=mix(c,'#000000',.55);herofg=acc;prog=acc}
+  else{acc=c;fg=l>.5?'#2A1F1F':'#FFFFFF';hd=l>.45?mix(c,'#000000',.45):c;hero=mix(c,'#ffffff',.78);herofg=hd;prog=c}
+ }else{prog=p[2];
+  if(dk){acc=p[1];fg='#2A1F1F';hd=p[1];hero=p[0];herofg=p[1]}
+  else{acc=p[0];fg=p[1];hd=p[0];hero=p[1];herofg=p[0]}
+ }
+ s.setProperty('--btn',acc);s.setProperty('--btnfg',fg);s.setProperty('--hd',hd);s.setProperty('--hero',hero);s.setProperty('--herofg',herofg);s.setProperty('--sage',prog);
+ s.setProperty('--al',String(1-(SET.op==null?22:SET.op)/100));
  var u=IMG.wp,w=$('wp'),b=document.body,d=SET.dim/100;
- b.classList.toggle('wp',!!u);b.classList.toggle('dk',dk);
+ b.classList.toggle('wp',!!u);b.classList.toggle('dk',dk);b.classList.toggle('bk',SET.mode=='black');
  if(w)w.style.cssText=u?'background:linear-gradient(rgba(0,0,0,'+d+'),rgba(0,0,0,'+d+')),url('+u+') center/cover;filter:blur('+(SET.blur/4)+'px)':'display:none';
 }
 function cvh(it,st){var u=IMG['c:'+it.id];return u?'<div class="cv" style="background:url('+u+') center/cover;'+(st||'')+'"></div>':'<div class="cv" style="background:'+COL[it.col%6]+';'+(st||'')+'">'+esc(it.title.charAt(0).toUpperCase())+'</div>'}
@@ -192,11 +212,11 @@ function avH(n){var u=IMG.avatar;return '<div class="av" style="width:'+n+'px;he
 function profile(){
  var n=S.items.length,an=S.items.filter(function(x){return x.kind=='anime'}).length,dn=S.items.filter(function(x){return x.status=='done'}).length;
  var pc=Object.keys(PAL).map(function(k){return '<button class="sw'+(SET.pal==k?' on':'')+'" data-a="pal" data-v="'+k+'" aria-label="Колір теми '+k+'" style="background:'+PAL[k][0]+'"></button>'}).join('');
- var md=[['light','Світла'],['dark','Темна'],['auto','Авто']].map(function(m){return '<button class="'+(SET.mode==m[0]?'on':'')+'" data-a="mode" data-v="'+m[0]+'">'+m[1]+'</button>'}).join('');
+ pc+='<span class="cw'+(SET.pal=='custom'?' on':'')+'"><input type="color" id="cc" value="'+(SET.custom||'#C99A94')+'" aria-label="Свій колір"></span>';var md=[['light','Світла'],['dark','Темна'],['black','Чорна'],['auto','Авто']].map(function(m){return '<button class="'+(SET.mode==m[0]?'on':'')+'" data-a="mode" data-v="'+m[0]+'">'+m[1]+'</button>'}).join('');
  var tile=function(a,b){return '<div class="card" style="text-align:center"><div class="t" style="font-size:22px">'+a+'</div><div class="mut">'+b+'</div></div>'};
  return '<h1>Профіль</h1><div class="card row" style="margin-top:14px">'+avH(72)+'<div style="flex:1"><label style="margin-top:0">Імʼя</label><input id="nm" type="text" value="'+esc(SET.name)+'" placeholder="Як тебе звати"><button class="chip" style="margin-top:8px" data-a="pickavatar">Змінити фото</button></div></div>'
  +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px">'+tile(n,'Тайтлів')+tile(an,L().a)+tile(dn,'Завершено')+'</div>'
- +statsV()+'<h2>Бібліотека</h2><div class="card"><div class="seg" style="margin-top:0"><button class="'+(SET.lib!='film'?'on':'')+'" data-a="lib" data-v="anime">Аніме та манґа</button><button class="'+(SET.lib=='film'?'on':'')+'" data-a="lib" data-v="film">Фільми та книги</button></div><div class="mut" style="margin-top:8px">Змінює назви розділів і підписи. Твої тайтли не зникають.</div></div><h2>Оформлення</h2><div class="card"><label style="margin-top:0">Режим</label><div class="seg" style="grid-template-columns:repeat(3,1fr);margin-top:0">'+md+'</div><label>Колір теми</label><div class="row" style="gap:10px;flex-wrap:wrap">'+pc+'</div><label>Шпалери</label><div class="row">'+(IMG.wp?'<div class="cv" style="width:56px;height:80px;background:url('+IMG.wp+') center/cover"></div>':'')+'<div style="flex:1"><button class="chip" data-a="pickwp">Обрати з галереї</button>'+(IMG.wp?' <button class="chip" data-a="rmwp">Прибрати</button>':'')+'</div></div>'+(IMG.wp?'<label>Затемнення</label><input type="range" min="0" max="80" value="'+SET.dim+'" data-s="dim"><label>Розмиття</label><input type="range" min="0" max="40" value="'+SET.blur+'" data-s="blur">':'')+'</div>'+backupV()+pinV();
+ +statsV()+'<h2>Бібліотека</h2><div class="card"><div class="seg" style="margin-top:0"><button class="'+(SET.lib!='film'?'on':'')+'" data-a="lib" data-v="anime">Аніме та манґа</button><button class="'+(SET.lib=='film'?'on':'')+'" data-a="lib" data-v="film">Фільми та книги</button></div><div class="mut" style="margin-top:8px">Змінює назви розділів і підписи. Твої тайтли не зникають.</div></div><h2>Оформлення</h2><div class="card"><label style="margin-top:0">Режим</label><div class="seg" style="grid-template-columns:repeat(4,1fr);margin-top:0">'+md+'</div><label>Колір теми</label><div class="row" style="gap:10px;flex-wrap:wrap">'+pc+'</div><label>Шпалери</label><div class="row">'+(IMG.wp?'<div class="cv" style="width:56px;height:80px;background:url('+IMG.wp+') center/cover"></div>':'')+'<div style="flex:1"><button class="chip" data-a="pickwp">Обрати з галереї</button>'+(IMG.wp?' <button class="chip" data-a="rmwp">Прибрати</button>':'')+'</div></div>'+(IMG.wp?'<label>Затемнення</label><input type="range" min="0" max="80" value="'+SET.dim+'" data-s="dim"><label>Розмиття</label><input type="range" min="0" max="40" value="'+SET.blur+'" data-s="blur"><label>Прозорість карток</label><input type="range" min="0" max="65" value="'+(SET.op==null?22:SET.op)+'" data-s="op">':'')+'</div>'+backupV()+pinV();
 }
 var ST={current:['Дивлюсь','Читаю'],waiting:[null,'Чекаю глав'],planned:['Планую','Планую'],done:['Завершено','Завершено'],paused:['Пауза','Пауза'],dropped:['Покинуто','Покинуто'],again:['Передивляюсь','Перечитую']};
 var COL=['#F9C6D8','#A3B37A','#FBE3EC','#E4EAD2','#B5D4F4','#FAC775'];
@@ -372,6 +392,7 @@ document.addEventListener('click',function(e){
 document.addEventListener('input',function(e){
   var t=e.target;
   if(t.id=='q'){S.q=t.value;$('res').innerHTML=homeBody();return}
+  if(t.id=='cc'){SET.custom=t.value;SET.pal='custom';saveSet();applyTheme();return}
   if(t.dataset&&t.dataset.s){SET[t.dataset.s]=+t.value;saveSet();applyTheme();return}
   if(t.id=='nm'){SET.name=t.value;saveSet();return}
   if(t.id=='dtx'){S.dr.text=t.value;return}
@@ -386,6 +407,8 @@ document.addEventListener('input',function(e){
 });
 document.addEventListener('change',function(e){
   var t=e.target;
+  if(t.id=='fp'){var f=t.files&&t.files[0];if(!f||!PK)return;var k=PK;proc(f,k.w,k.h,k.q,function(u){IMG[k.key]=u;iput(k.key,u).catch(function(){});k.done()});return}
+  if(t.id=='fb'){var g=t.files&&t.files[0];if(!g)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!Array.isArray(d.items))throw 0;S.imp=d;S.bkm=''}catch(e){S.imp=null;S.bkm='Це не схоже на файл резервної копії.'}render()};r.readAsText(g);return}
   if(t.id=='nty'){S.nt=$('nt').value;S.nty=t.value;render();return}
   if(t.id=='dsel'){if(t.value&&S.dr.titles.indexOf(t.value)<0)S.dr.titles.push(t.value);render();return}
   if(t.tagName=='SELECT'&&t.dataset.f){var it=find(t.dataset.id);if(!it)return;if(t.dataset.f=='type')setType(it,t.value);else it[t.dataset.f]=t.value;it.upd=Date.now();save();render()}
