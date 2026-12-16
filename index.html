@@ -207,8 +207,77 @@ function applyTheme(){
  b.classList.toggle('wp',!!u);b.classList.toggle('dk',dk);b.classList.toggle('bk',SET.mode=='black');
  if(w)w.style.cssText=u?'background:linear-gradient(rgba(0,0,0,'+d+'),rgba(0,0,0,'+d+')),url('+u+') center/cover;filter:blur('+(SET.blur/4)+'px)':'display:none';
 }
-function cvh(it,st){var u=IMG['c:'+it.id];return u?'<div class="cv" style="background:url('+u+') center/cover;'+(st||'')+'"></div>':'<div class="cv" style="background:'+COL[it.col%6]+';'+(st||'')+'">'+esc(it.title.charAt(0).toUpperCase())+'</div>'}
+function cvh(it,st){var u=IMG['c:'+it.id]||it.curl;return u?'<div class="cv" style="background:url('+u+') center/cover;'+(st||'')+'"></div>':'<div class="cv" style="background:'+COL[it.col%6]+';'+(st||'')+'">'+esc(it.title.charAt(0).toUpperCase())+'</div>'}
 function avH(n){var u=IMG.avatar;return '<div class="av" style="width:'+n+'px;height:'+n+'px;font-size:'+Math.round(n/2.4)+'px;'+(u?'background:url('+u+') center/cover':'')+'">'+(u?'':esc((SET.name||'☺').charAt(0).toUpperCase()))+'</div>'}
+var SH=['https://shikimori.io','https://shikimori.one','https://shikimori.me'],SHB=null,dbT;
+function shGet(path){var bs=SHB?[SHB]:SH,i=0;function next(){if(i>=bs.length)return Promise.reject();var b=bs[i++];return fetch(b+path).then(function(r){if(!r.ok)throw 0;return r.json().then(function(j){SHB=b;return j})}).catch(next)}return next()}
+var KL={tv:'Серіал',tv_special:'Спешл',movie:'Фільм',ova:'OVA',ona:'ONA',special:'Спешл',music:'Музика',manga:'Манґа',manhwa:'Манхва',manhua:'Маньхуа',novel:'Ранобе',light_novel:'Ранобе',one_shot:'Ваншот',doujin:'Доджінші'};
+function mapSh(a,kind,b){var t=a.kind||'',ty='';if(kind=='anime')ty=t=='movie'?'movie':(t=='tv'||t=='tv_special')?'one':'ova';
+ var tot=(kind=='anime'?a.episodes:a.chapters)||0,im=a.image&&a.image.original?a.image.original.split('?')[0]:'';
+ return {sid:(kind=='anime'?'a':'m')+a.id,title:a.russian||a.name,orig:a.name,kind:kind,type:ty,total:tot,cover:im?(im.indexOf('http')==0?im:(b||'')+im):'',info:(KL[t]||t)+(tot?' · '+tot+(kind=='anime'?' серій':' глав'):'')}}
+function aniSearch(q){return fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:'query($s:String){Page(perPage:8){media(search:$s,sort:SEARCH_MATCH){id type format episodes chapters title{romaji english} coverImage{large}}}}',variables:{s:q}})}).then(function(r){return r.json()}).then(function(j){return j.data.Page.media.map(function(m){var an=m.type=='ANIME',tot=(an?m.episodes:m.chapters)||0;return {sid:'l'+m.id,title:m.title.english||m.title.romaji,orig:m.title.romaji,kind:an?'anime':'read',type:an?(m.format=='MOVIE'?'movie':m.format=='TV'?'one':'ova'):'',total:tot,cover:m.coverImage&&m.coverImage.large||'',info:(m.format||'')+(tot?' · '+tot:'')}})})}
+function runDb(q){
+ var e=encodeURIComponent(q);
+ function fin(d){if(S.q.trim()!=q)return;S.db=d;if($('res'))$('res').innerHTML=homeBody()}
+ Promise.all([shGet('/api/animes?search='+e+'&limit=5&order=popularity'),shGet('/api/mangas?search='+e+'&limit=5&order=popularity')]).then(function(r){var b=SHB;fin({q:q,st:'ok',src:'Shikimori',list:r[0].map(function(a){return mapSh(a,'anime',b)}).concat(r[1].map(function(a){return mapSh(a,'read',b)}))})}).catch(function(){aniSearch(q).then(function(l){fin({q:q,st:'ok',src:'AniList (назви не російською)',list:l})}).catch(function(){fin({q:q,st:'err'})})})
+}
+function refresh(){if($('res'))$('res').innerHTML=homeBody();else render()}
+function dbV(){var d=S.db;if(!d)return '';var h='<h2>З бази</h2>';
+ if(d.st=='load')return h+'<div class="mut">Шукаю…</div>';
+ if(d.st=='err')return h+'<div class="mut">Не вдалося підключитись до бази. Спробуй пізніше або додай вручну.</div>';
+ if(!d.list.length)return h+'<div class="mut">У базі нічого не знайдено.</div>';
+ return h+'<div class="mut" style="margin-bottom:6px">Джерело: '+d.src+'</div>'+d.list.map(function(x,i){var has=S.items.some(function(t){return t.sid==x.sid});return '<div class="item row" style="cursor:default"><div class="cv" style="'+(x.cover?'background:url('+esc(x.cover)+') center/cover':'background:#E4EAD2')+'"></div><div style="flex:1;min-width:0"><div class="t">'+esc(x.title)+'</div><div class="mut">'+esc(x.info||'')+'</div></div>'+(has?'<span class="mut">Додано</span>':'<button class="plus" data-a="dbadd" data-v="'+i+'" aria-label="Додати до бібліотеки">+</button>')+'</div>'}).join('')}
+function fetchCover(it,u,quiet){if(!u)return Promise.resolve();return fetch(u).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return new Promise(function(ok){proc(b,300,450,.8,function(d){IMG['c:'+it.id]=d;iput('c:'+it.id,d).catch(function(){});ok()})})}).catch(function(){it.curl=u;save()}).then(function(){if(!quiet)refresh()})}
+function addDb(x){if(S.items.some(function(i){return i.sid==x.sid}))return;var it={id:uid(),sid:x.sid,kind:x.kind,type:x.type,title:x.title,orig:x.orig,total:x.total,progress:0,status:'planned',rating:'',fav:false,note:'',source:'',url:'',col:S.items.length,upd:Date.now()};if(it.type=='movie')it.total=1;S.items.push(it);save();fetchCover(it,x.cover)}
+function nz(s){return String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'')}
+function parseNotes(t){return t.split(/\r?\n/).map(function(l){return l.replace(/^\s*(?:\d+[.)]|[-*•])\s+/,'').trim()}).filter(Boolean).map(function(l){
+ var m,ti=l,n=0,tot=0;
+ m=l.match(/^(.*?)\s*[-–—:|]\s*(?:(?:серія|серії|серій|серия|глава|глав|гл\.?|ep\.?|ch\.?)\s*)?(\d+)(?:\s*(?:\/|з|из|of)\s*(\d+))?\s*$/i);
+ if(!m)m=l.match(/^(.*?)\s*\(\s*(?:(?:серія|серия|глава|гл\.?)\s*)?(\d+)(?:\s*(?:\/|з|из)\s*(\d+))?\s*\)\s*$/i);
+ if(!m)m=l.match(/^(.*\S)\s+(\d+)\s*(?:\/|з|из)\s*(\d+)\s*$/i);
+ if(m){ti=m[1];n=+m[2];tot=+(m[3]||0)}
+ return {title:ti.trim(),progress:n,total:tot}}).filter(function(x){return x.title})}
+function enrich(){var im=S.im;if(!im||!im.ids||(S.en&&S.en.run))return;var q=im.ids.slice();S.en={run:true,n:0,t:q.length,f:0,miss:[],err:false};render();
+ (function step(){
+  if(!q.length){S.en.run=false;save();render();return}
+  var it=find(q.shift());
+  if(!it||it.sid){S.en.n++;return setTimeout(step,0)}
+  shGet((it.kind=='anime'?'/api/animes':'/api/mangas')+'?search='+encodeURIComponent(it.title)+'&limit=5&order=popularity').then(function(r){
+   var t=nz(it.title),hit=null;
+   r.forEach(function(a){if(!hit&&(nz(a.russian)==t||nz(a.name)==t))hit=a});
+   if(!hit&&t.length>=4)r.forEach(function(a){if(!hit&&(nz(a.russian).indexOf(t)==0||nz(a.name).indexOf(t)==0))hit=a});
+   if(hit){var x=mapSh(hit,it.kind,SHB);it.sid=x.sid;it.orig=x.orig;if(!(+it.total))it.total=x.total;if(it.kind=='anime'&&(x.type=='movie'||x.type=='ova')&&(it.type||'one')=='one')setType(it,x.type);S.en.f++;fetchCover(it,x.cover,1)}else S.en.miss.push(it.title);
+   S.en.n++;save();render();setTimeout(step,450)
+  }).catch(function(){S.en.err=true;S.en.run=false;render()})
+ })()}
+function iAct(a,v){
+ if(a=='impopen'){S.im={kind:'anime',st:'done',text:'',list:null,ids:[],added:null};S.en=null;render();return 1}
+ if(a=='impclose'){if(S.en&&S.en.run)return 1;S.im=null;S.en=null;render();return 1}
+ if(a=='impkind'){if($('imt'))S.im.text=$('imt').value;S.im.kind=v;if(!sn(S.im.st,v))S.im.st='planned';S.im.list=null;render();return 1}
+ if(a=='imparse'){S.im.text=$('imt').value;S.im.list=parseNotes(S.im.text);S.im.added=null;render();return 1}
+ if(a=='impgo'){var im=S.im,have={},add=0,sk=0;S.items.forEach(function(x){have[x.title.toLowerCase()]=1});im.ids=[];
+  im.list.forEach(function(x){var k=x.title.toLowerCase();if(have[k]){sk++;return}have[k]=1;var it={id:uid(),kind:im.kind,type:im.kind=='anime'?'one':'',title:x.title,total:x.total,progress:x.progress,status:im.st,rating:'',fav:false,note:'',source:'',url:'',col:S.items.length,upd:Date.now()};if(it.total&&it.progress>=it.total){it.progress=it.total;it.status='done'}S.items.push(it);im.ids.push(it.id);add++});
+  save();im.added={add:add,sk:sk};im.list=null;render();return 1}
+ if(a=='impen'){enrich();return 1}
+ if(a=='dbadd'){var x=S.db&&S.db.list[+v];if(x)addDb(x);refresh();return 1}
+ return 0}
+function importV(){return "<h2>Імпорт</h2><div class='card'><div class='mut'>Встав список зі старих нотаток, і застосунок додасть усі тайтли одразу.</div><button class='chip' style='margin-top:10px' data-a='impopen'>Імпорт зі списку</button></div>"}
+function iSheet(){var im=S.im,en=S.en;
+ var h="<div class='ov' data-a='impclose'><div class='sh' data-stop='1'><div class='row' style='justify-content:space-between'><h1 style='font-size:21px'>Імпорт зі списку</h1><button class='chip' data-a='impclose'>Закрити</button></div>";
+ if(im.added){
+  h+="<div class='card' style='margin-top:12px'>Додано: "+im.added.add+(im.added.sk?". Пропущено (вже є): "+im.added.sk:"")+"</div>";
+  if(!en)h+="<div class='mut' style='margin-top:12px'>Тепер можна підтягнути з бази Shikimori обкладинки й кількість "+(im.kind=='anime'?'серій':'глав')+". Це займає приблизно півсекунди на тайтл.</div><button class='big' data-a='impen'>Підтягнути дані з бази</button>";
+  else{h+="<div class='card' style='margin-top:12px'>Опрацьовано "+en.n+" з "+en.t+". Знайдено в базі: "+en.f+(en.run?"…":"")+"</div>";
+   if(en.err)h+="<div class='mut' style='margin-top:10px'>База не відповіла. Тайтли вже додані, спробуй підтягнути дані пізніше.</div>";
+   if(!en.run&&en.miss.length)h+="<div class='mut' style='margin-top:10px'>Не знайдено в базі ("+en.miss.length+"): "+en.miss.slice(0,15).map(esc).join(', ')+(en.miss.length>15?'…':'')+". Для них можна додати обкладинку й дані вручну.</div>"}
+  return h+"</div></div>"}
+ h+="<div class='seg'><button class='"+(im.kind=='anime'?'on':'')+"' data-a='impkind' data-v='anime'>"+L().a+"</button><button class='"+(im.kind=='read'?'on':'')+"' data-a='impkind' data-v='read'>"+L().r+"</button></div>";
+ h+="<label>Статус для всіх тайтлів у списку</label><select id='ims'>"+opts(keys(im.kind).map(function(k){return [k,sn(k,im.kind)]}),im.st)+"</select>";
+ h+="<label>Список (один тайтл на рядок)</label><textarea id='imt' style='min-height:170px' placeholder='Тетрадь смерти - 24&#10;Ванпанчмен 12/24&#10;Берсерк (глава 300)'>"+esc(im.text)+"</textarea>";
+ h+="<div class='mut' style='margin-top:6px'>Номер серії чи глави можна писати після тире, двокрапки або в дужках: «Назва - 12», «Назва — 12/24», «Назва (глава 45)». Без номера тайтл просто додасться.</div>";
+ h+="<button class='big ghost' data-a='imparse'>Розібрати список</button>";
+ if(im.list){h+=im.list.length?"<div class='card' style='margin-top:12px'><div class='t'>Знайдено тайтлів: "+im.list.length+"</div>"+im.list.slice(0,6).map(function(x){return "<div class='mut'>"+esc(x.title)+(x.progress?" · "+x.progress+(x.total?" з "+x.total:""):"")+"</div>"}).join('')+(im.list.length>6?"<div class='mut'>і ще "+(im.list.length-6)+"…</div>":"")+"</div><button class='big' data-a='impgo'>Додати "+im.list.length+" тайтлів</button>":"<div class='mut' style='margin-top:12px'>У списку нічого не знайдено.</div>"}
+ return h+"</div></div>"}
 function profile(){
  var n=S.items.length,an=S.items.filter(function(x){return x.kind=='anime'}).length,dn=S.items.filter(function(x){return x.status=='done'}).length;
  var pc=Object.keys(PAL).map(function(k){return '<button class="sw'+(SET.pal==k?' on':'')+'" data-a="pal" data-v="'+k+'" aria-label="Колір теми '+k+'" style="background:'+PAL[k][0]+'"></button>'}).join('');
@@ -216,7 +285,7 @@ function profile(){
  var tile=function(a,b){return '<div class="card" style="text-align:center"><div class="t" style="font-size:22px">'+a+'</div><div class="mut">'+b+'</div></div>'};
  return '<h1>Профіль</h1><div class="card row" style="margin-top:14px">'+avH(72)+'<div style="flex:1"><label style="margin-top:0">Імʼя</label><input id="nm" type="text" value="'+esc(SET.name)+'" placeholder="Як тебе звати"><button class="chip" style="margin-top:8px" data-a="pickavatar">Змінити фото</button></div></div>'
  +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px">'+tile(n,'Тайтлів')+tile(an,L().a)+tile(dn,'Завершено')+'</div>'
- +statsV()+'<h2>Бібліотека</h2><div class="card"><div class="seg" style="margin-top:0"><button class="'+(SET.lib!='film'?'on':'')+'" data-a="lib" data-v="anime">Аніме та манґа</button><button class="'+(SET.lib=='film'?'on':'')+'" data-a="lib" data-v="film">Фільми та книги</button></div><div class="mut" style="margin-top:8px">Змінює назви розділів і підписи. Твої тайтли не зникають.</div></div><h2>Оформлення</h2><div class="card"><label style="margin-top:0">Режим</label><div class="seg" style="grid-template-columns:repeat(4,1fr);margin-top:0">'+md+'</div><label>Колір теми</label><div class="row" style="gap:10px;flex-wrap:wrap">'+pc+'</div><label>Шпалери</label><div class="row">'+(IMG.wp?'<div class="cv" style="width:56px;height:80px;background:url('+IMG.wp+') center/cover"></div>':'')+'<div style="flex:1"><button class="chip" data-a="pickwp">Обрати з галереї</button>'+(IMG.wp?' <button class="chip" data-a="rmwp">Прибрати</button>':'')+'</div></div>'+(IMG.wp?'<label>Затемнення</label><input type="range" min="0" max="80" value="'+SET.dim+'" data-s="dim"><label>Розмиття</label><input type="range" min="0" max="40" value="'+SET.blur+'" data-s="blur"><label>Прозорість карток</label><input type="range" min="0" max="65" value="'+(SET.op==null?22:SET.op)+'" data-s="op">':'')+'</div>'+backupV()+pinV();
+ +statsV()+'<h2>Бібліотека</h2><div class="card"><div class="seg" style="margin-top:0"><button class="'+(SET.lib!='film'?'on':'')+'" data-a="lib" data-v="anime">Аніме та манґа</button><button class="'+(SET.lib=='film'?'on':'')+'" data-a="lib" data-v="film">Фільми та книги</button></div><div class="mut" style="margin-top:8px">Змінює назви розділів і підписи. Твої тайтли не зникають.</div></div><h2>Оформлення</h2><div class="card"><label style="margin-top:0">Режим</label><div class="seg" style="grid-template-columns:repeat(4,1fr);margin-top:0">'+md+'</div><label>Колір теми</label><div class="row" style="gap:10px;flex-wrap:wrap">'+pc+'</div><label>Шпалери</label><div class="row">'+(IMG.wp?'<div class="cv" style="width:56px;height:80px;background:url('+IMG.wp+') center/cover"></div>':'')+'<div style="flex:1"><button class="chip" data-a="pickwp">Обрати з галереї</button>'+(IMG.wp?' <button class="chip" data-a="rmwp">Прибрати</button>':'')+'</div></div>'+(IMG.wp?'<label>Затемнення</label><input type="range" min="0" max="80" value="'+SET.dim+'" data-s="dim"><label>Розмиття</label><input type="range" min="0" max="40" value="'+SET.blur+'" data-s="blur"><label>Прозорість карток</label><input type="range" min="0" max="65" value="'+(SET.op==null?22:SET.op)+'" data-s="op">':'')+'</div>'+importV()+backupV()+pinV();
 }
 var ST={current:['Дивлюсь','Читаю'],waiting:[null,'Чекаю глав'],planned:['Планую','Планую'],done:['Завершено','Завершено'],paused:['Пауза','Пауза'],dropped:['Покинуто','Покинуто'],again:['Передивляюсь','Перечитую']};
 var COL=['#F9C6D8','#A3B37A','#FBE3EC','#E4EAD2','#B5D4F4','#FAC775'];
@@ -290,7 +359,7 @@ function homeBody(){
   var q=S.q.trim().toLowerCase();
   if(q){
     var m=S.items.filter(function(x){return x.title.toLowerCase().indexOf(q)>-1}).sort(byUpd);
-    return '<h2>Знайдено в бібліотеці</h2>'+(m.length?m.map(row).join(''):'<div class="mut">Такого тайтла ще немає.</div>')+'<button class="big" data-a="addq">Додати «'+esc(S.q.trim())+'»</button>';
+    return '<h2>Знайдено в бібліотеці</h2>'+(m.length?m.map(row).join(''):'<div class="mut">Такого тайтла ще немає.</div>')+dbV()+'<button class="big" data-a="addq">Додати «'+esc(S.q.trim())+'»</button>';
   }
   if(!S.items.length)return '<div class="empty">Тут поки порожньо.<br>Додай перший тайтл, і він зʼявиться тут.<button class="big" data-a="addopen">Додати тайтл</button></div>';
   var cur=S.items.filter(function(x){return x.status=='current'}).sort(byUpd);
@@ -348,15 +417,16 @@ function addSheet(){
 function placeholder(name){return '<h1>'+name+'</h1><div class="empty">Цей розділ додамо наступним кроком.</div>'}
 function render(){if(S.lock){$('app').innerHTML='<div class="pin">'+kp(S.lk.c.length,S.lk.m,'Введи PIN',0)+'</div>';return}
   var h=S.tab=='home'?home():S.tab=='lib'?lib():S.tab=='diary'?diaryV():profile();
-  var o=document.querySelector('.sh'),sc=o?o.scrollTop:0;$('app').innerHTML='<main>'+h+'</main>'+nav()+(S.open?sheet():'')+(S.add?addSheet():'')+(S.dr?dSheet():'')+(S.ps?pSheet():'');var n=document.querySelector('.sh');if(n)n.scrollTop=sc;
+  var o=document.querySelector('.sh'),sc=o?o.scrollTop:0;$('app').innerHTML='<main>'+h+'</main>'+nav()+(S.open?sheet():'')+(S.add?addSheet():'')+(S.dr?dSheet():'')+(S.ps?pSheet():'')+(S.im?iSheet():'');var n=document.querySelector('.sh');if(n)n.scrollTop=sc;
 }
 document.addEventListener('click',function(e){
   var t=e.target.closest('[data-a]');if(!t)return;
   var a=t.dataset.a,id=t.dataset.id,v=t.dataset.v,it=id?find(id):null;
   if(a=='close'&&e.target.closest('[data-stop]')&&t.classList.contains('ov'))return;
   if(a=='closeadd'&&e.target.closest('[data-stop]')&&t.classList.contains('ov'))return;
+  if(a=='impclose'&&e.target.closest('[data-stop]')&&t.classList.contains('ov'))return;
   if(a=='dclose'&&e.target.closest('[data-stop]')&&t.classList.contains('ov'))return;
-  if(dAct(a,v,id)||pAct(a,v)||sAct(a,v,it))return;
+  if(dAct(a,v,id)||pAct(a,v)||sAct(a,v,it)||iAct(a,v))return;
   if(a=='lib'){SET.lib=v;saveSet();S.flt='all';render();return}
   if(a=='pickavatar'){pick(240,240,.8,'avatar',render);return}
   if(a=='pickwp'){pick(1000,0,.72,'wp',function(){applyTheme();render()});return}
@@ -391,7 +461,8 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('input',function(e){
   var t=e.target;
-  if(t.id=='q'){S.q=t.value;$('res').innerHTML=homeBody();return}
+  if(t.id=='q'){S.q=t.value;var qq=t.value.trim();clearTimeout(dbT);if(qq.length>=2){S.db={q:qq,st:'load'};dbT=setTimeout(function(){runDb(qq)},600)}else S.db=null;$('res').innerHTML=homeBody();return}
+  if(t.id=='imt'){S.im.text=t.value;return}
   if(t.id=='cc'){SET.custom=t.value;SET.pal='custom';saveSet();applyTheme();return}
   if(t.dataset&&t.dataset.s){SET[t.dataset.s]=+t.value;saveSet();applyTheme();return}
   if(t.id=='nm'){SET.name=t.value;saveSet();return}
@@ -409,6 +480,7 @@ document.addEventListener('change',function(e){
   var t=e.target;
   if(t.id=='fp'){var f=t.files&&t.files[0];if(!f||!PK)return;var k=PK;proc(f,k.w,k.h,k.q,function(u){IMG[k.key]=u;iput(k.key,u).catch(function(){});k.done()});return}
   if(t.id=='fb'){var g=t.files&&t.files[0];if(!g)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!Array.isArray(d.items))throw 0;S.imp=d;S.bkm=''}catch(e){S.imp=null;S.bkm='Це не схоже на файл резервної копії.'}render()};r.readAsText(g);return}
+  if(t.id=='ims'){S.im.st=t.value;return}
   if(t.id=='nty'){S.nt=$('nt').value;S.nty=t.value;render();return}
   if(t.id=='dsel'){if(t.value&&S.dr.titles.indexOf(t.value)<0)S.dr.titles.push(t.value);render();return}
   if(t.tagName=='SELECT'&&t.dataset.f){var it=find(t.dataset.id);if(!it)return;if(t.dataset.f=='type')setType(it,t.value);else it[t.dataset.f]=t.value;it.upd=Date.now();save();render()}
