@@ -55,6 +55,16 @@ nav .on{background:var(--btn);color:var(--btnfg);font-weight:600}
 .pr input{text-align:center;font-size:20px;font-weight:600}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--hd);outline-offset:2px}
 main{position:relative;z-index:1}
+.gg{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:14px 8px;margin-top:6px}
+.gc{cursor:pointer;min-width:0}
+.gcv{aspect-ratio:2/3;border-radius:10px;position:relative;display:flex;align-items:center;justify-content:center;font-size:11px;text-align:center;padding:4px;color:#3A2A2A;overflow:hidden;background-size:cover;background-position:center}
+.gpl{position:absolute;right:4px;bottom:4px;width:30px;height:30px;border-radius:50%;border:0;background:var(--btn);color:var(--btnfg);font-size:12px;font-weight:600;padding:0;cursor:pointer}
+.gpl::after{content:'';position:absolute;inset:-8px}
+.gpr{font-size:11px;color:var(--mut);margin-top:4px;display:flex;align-items:center;gap:4px}
+.gdt{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.gtt{font-size:12px;font-weight:600;line-height:1.25;margin-top:1px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.vw{display:flex;gap:6px}.vb{width:34px;height:34px;border-radius:10px;border:0;background:var(--card);color:var(--mut);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.vb.on{background:var(--btn);color:var(--btnfg)}
+body.wp .gtt,body.wp .gpr{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.65)}
 .pin{position:fixed;inset:0;background:var(--bg);color:var(--ink);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);overflow-y:auto;box-sizing:border-box}
 #wp{position:fixed;inset:-20px;z-index:0}
 .av{border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--mut);font-weight:600}
@@ -251,6 +261,8 @@ function enrich(){var im=S.im;if(!im||!im.ids||(S.en&&S.en.run))return;var q=im.
   }).catch(function(){S.en.err=true;S.en.run=false;render()})
  })()}
 function iAct(a,v){
+ if(a=='view'){SET.view=v;saveSet();render();return 1}
+ if(a=='cols'){SET.cols=+v;saveSet();render();return 1}
  if(a=='impopen'){S.im={kind:'anime',st:'done',text:'',list:null,ids:[],added:null};S.en=null;render();return 1}
  if(a=='impclose'){if(S.en&&S.en.run)return 1;S.im=null;S.en=null;render();return 1}
  if(a=='impkind'){if($('imt'))S.im.text=$('imt').value;S.im.kind=v;if(!sn(S.im.st,v))S.im.st='planned';S.im.list=null;render();return 1}
@@ -285,7 +297,7 @@ function profile(){
  var tile=function(a,b){return '<div class="card" style="text-align:center"><div class="t" style="font-size:22px">'+a+'</div><div class="mut">'+b+'</div></div>'};
  return '<h1>Профіль</h1><div class="card row" style="margin-top:14px">'+avH(72)+'<div style="flex:1"><label style="margin-top:0">Імʼя</label><input id="nm" type="text" value="'+esc(SET.name)+'" placeholder="Як тебе звати"><button class="chip" style="margin-top:8px" data-a="pickavatar">Змінити фото</button></div></div>'
  +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px">'+tile(n,'Тайтлів')+tile(an,L().a)+tile(dn,'Завершено')+'</div>'
- +statsV()+'<h2>Бібліотека</h2><div class="card"><div class="seg" style="margin-top:0"><button class="'+(SET.lib!='film'?'on':'')+'" data-a="lib" data-v="anime">Аніме та манґа</button><button class="'+(SET.lib=='film'?'on':'')+'" data-a="lib" data-v="film">Фільми та книги</button></div><div class="mut" style="margin-top:8px">Змінює назви розділів і підписи. Твої тайтли не зникають.</div></div><h2>Оформлення</h2><div class="card"><label style="margin-top:0">Режим</label><div class="seg" style="grid-template-columns:repeat(4,1fr);margin-top:0">'+md+'</div><label>Колір теми</label><div class="row" style="gap:10px;flex-wrap:wrap">'+pc+'</div><label>Шпалери</label><div class="row">'+(IMG.wp?'<div class="cv" style="width:56px;height:80px;background:url('+IMG.wp+') center/cover"></div>':'')+'<div style="flex:1"><button class="chip" data-a="pickwp">Обрати з галереї</button>'+(IMG.wp?' <button class="chip" data-a="rmwp">Прибрати</button>':'')+'</div></div>'+(IMG.wp?'<label>Затемнення</label><input type="range" min="0" max="80" value="'+SET.dim+'" data-s="dim"><label>Розмиття</label><input type="range" min="0" max="40" value="'+SET.blur+'" data-s="blur"><label>Прозорість карток</label><input type="range" min="0" max="65" value="'+(SET.op==null?22:SET.op)+'" data-s="op">':'')+'</div>'+importV()+backupV()+pinV();
+ +statsV()+'<h2>Бібліотека</h2><div class="card"><div class="seg" style="margin-top:0"><button class="'+(SET.lib!='film'?'on':'')+'" data-a="lib" data-v="anime">Аніме та манґа</button><button class="'+(SET.lib=='film'?'on':'')+'" data-a="lib" data-v="film">Фільми та книги</button></div><div class="mut" style="margin-top:8px">Змінює назви розділів і підписи. Твої тайтли не зникають.</div><label>Вигляд бібліотеки</label><div class="seg" style="margin-top:0"><button class="'+(SET.view=='list'?'':'on')+'" data-a="view" data-v="grid">Сітка</button><button class="'+(SET.view=='list'?'on':'')+'" data-a="view" data-v="list">Список</button></div>'+(SET.view=='list'?'':'<label>Колонок у сітці</label><div class="seg" style="grid-template-columns:repeat(3,1fr);margin-top:0">'+[3,4,5].map(function(n){return '<button class="'+((SET.cols||4)==n?'on':'')+'" data-a="cols" data-v="'+n+'">'+n+'</button>'}).join('')+'</div>')+'</div><h2>Оформлення</h2><div class="card"><label style="margin-top:0">Режим</label><div class="seg" style="grid-template-columns:repeat(4,1fr);margin-top:0">'+md+'</div><label>Колір теми</label><div class="row" style="gap:10px;flex-wrap:wrap">'+pc+'</div><label>Шпалери</label><div class="row">'+(IMG.wp?'<div class="cv" style="width:56px;height:80px;background:url('+IMG.wp+') center/cover"></div>':'')+'<div style="flex:1"><button class="chip" data-a="pickwp">Обрати з галереї</button>'+(IMG.wp?' <button class="chip" data-a="rmwp">Прибрати</button>':'')+'</div></div>'+(IMG.wp?'<label>Затемнення</label><input type="range" min="0" max="80" value="'+SET.dim+'" data-s="dim"><label>Розмиття</label><input type="range" min="0" max="40" value="'+SET.blur+'" data-s="blur"><label>Прозорість карток</label><input type="range" min="0" max="65" value="'+(SET.op==null?22:SET.op)+'" data-s="op">':'')+'</div>'+importV()+backupV()+pinV();
 }
 var ST={current:['Дивлюсь','Читаю'],waiting:[null,'Чекаю глав'],planned:['Планую','Планую'],done:['Завершено','Завершено'],paused:['Пауза','Пауза'],dropped:['Покинуто','Покинуто'],again:['Передивляюсь','Перечитую']};
 var COL=['#F9C6D8','#A3B37A','#FBE3EC','#E4EAD2','#B5D4F4','#FAC775'];
@@ -344,6 +356,14 @@ function bump0(it,d){
     if(it.total&&it.progress>=it.total){it.progress=it.total;it.status='done'}}
   save();
 }
+var SDOT={current:'#A3B37A',again:'#A3B37A',waiting:'#F5A9C3',planned:'#B5D4F4',done:'#6B3A3A',paused:'#FAC775',dropped:'#999999'};
+function gcard(it){
+  var u=IMG['c:'+it.id]||it.curl;
+  var pr=isF(it)?'Фільм':(it.progress+(it.total?'/'+it.total:''));
+  var bt=isF(it)?((+it.progress||0)>=1?'✓':'○'):'+1';
+  var bg=u?'background-image:url('+u+')':'background-color:'+COL[it.col%6];
+  return '<div class="gc" data-a="open" data-id="'+it.id+'"><div class="gcv" style="'+bg+'">'+(u?'':esc(it.title))+'<button class="gpl" data-a="bump" data-id="'+it.id+'" aria-label="Відмітити прогрес: '+esc(it.title)+'">'+bt+'</button></div><div class="gpr"><span class="gdt" style="background:'+(SDOT[it.status]||'#999')+'"></span>'+pr+'</div><div class="gtt">'+esc(it.title)+(it.fav?' ♥':'')+'</div></div>';
+}
 function row(it){
   var sp=isM(it)?curS(it):it;var pct=+sp.total?Math.min(100,Math.round((+sp.progress||0)/sp.total*100)):0;
   var tg=it.type=='ova'?' <span class="tag">OVA</span>':it.type=='movie'?' <span class="tag">Фільм</span>':'';
@@ -378,7 +398,7 @@ function lib(){
   var list=S.items.filter(function(x){return x.kind==S.kind&&(S.flt=='all'||x.status==S.flt)}).sort(byUpd);
   var h='<h1>Бібліотека</h1><div class="seg"><button class="'+(S.kind=='anime'?'on':'')+'" data-a="kind" data-v="anime">'+L().a+'</button><button class="'+(S.kind=='read'?'on':'')+'" data-a="kind" data-v="read">'+L().r+'</button></div>';
   h+='<div class="chips"><button class="chip '+(S.flt=='all'?'on':'')+'" data-a="flt" data-v="all">Усі</button>'+ks.map(function(k){return '<button class="chip '+(S.flt==k?'on':'')+'" data-a="flt" data-v="'+k+'">'+sn(k,S.kind)+'</button>'}).join('')+'</div>';
-  h+=list.length?list.map(row).join(''):'<div class="empty">У цьому списку поки нічого немає.</div>';
+  h+=list.length?(SET.view=='list'?list.map(row).join(''):'<div class="gg" style="--cols:'+(SET.cols||4)+'">'+list.map(gcard).join('')+'</div>'):'<div class="empty">У цьому списку поки нічого немає.</div>';
   return h+'<button class="fab" data-a="addopen" aria-label="Додати тайтл">+</button>';
 }
 function nav(){
