@@ -13,7 +13,6 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Manrope:wght@400;600;700&family=Comfortaa:wght@400;600;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#EFE8D8;--card:#F8F3E6;--ink:#3A2A2A;--mut:#8A7A72;--hd:#6B3A3A;--btn:#6B3A3A;--btnfg:#F9C6D8;--pink:#F9C6D8;--sage:#A3B37A;--soft:#E7DDC6;--hero:#F9C6D8;--herofg:#6B3A3A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241C1C;--card:#322727;--ink:#F3E9DD;--mut:#B3A196;--hd:#F9C6D8;--btn:#F9C6D8;--btnfg:#3A2A2A;--soft:#3A2F2F;--hero:#5A3345;--herofg:#F9C6D8}}
@@ -212,7 +211,7 @@ function lum(c){var a=hx(c).map(function(v){v/=255;return v<=.03928?v/12.92:Math
 function applyTheme(){
  var dk=SET.mode=='dark'||SET.mode=='black'||(SET.mode=='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
  var r=document.documentElement,s=r.style,p=PAL[SET.pal]||PAL.cherry,cu=SET.pal=='custom'&&SET.custom,c=SET.custom||'#C99A94';
- r.setAttribute('data-theme',dk?'dark':'light');s.setProperty('--ff',FONTS[SET.font]||FONTS.nunito);
+ r.setAttribute('data-theme',dk?'dark':'light');s.setProperty('--ff',FONTS[SET.font]||FONTS.nunito);loadFont(SET.font||'nunito');
  var acc,fg,hd,hero,herofg,prog;
  if(cu){var l=lum(c);
   if(dk){acc=l<.4?mix(c,'#ffffff',.5):c;fg='#2A1F1F';hd=acc;hero=mix(c,'#000000',.55);herofg=acc;prog=acc}
@@ -303,9 +302,34 @@ function iSheet(){var im=S.im,en=S.en;
  h+="<button class='big ghost' data-a='imparse'>Розібрати список</button>";
  if(im.list){h+=im.list.length?"<div class='card' style='margin-top:12px'><div class='t'>Знайдено тайтлів: "+im.list.length+"</div>"+im.list.slice(0,6).map(function(x){return "<div class='mut'>"+esc(x.title)+(x.progress?" · "+x.progress+(x.total?" з "+x.total:""):"")+"</div>"}).join('')+(im.list.length>6?"<div class='mut'>і ще "+(im.list.length-6)+"…</div>":"")+"</div><button class='big' data-a='impgo'>Додати "+im.list.length+" тайтлів</button>":"<div class='mut' style='margin-top:12px'>У списку нічого не знайдено.</div>"}
  return h+"</div></div>"}
-var FONTS={nunito:"'Nunito',-apple-system,'Segoe UI',Roboto,sans-serif",manrope:"'Manrope',-apple-system,'Segoe UI',Roboto,sans-serif",comfortaa:"'Comfortaa',-apple-system,'Segoe UI',Roboto,sans-serif",montserrat:"'Montserrat',-apple-system,'Segoe UI',Roboto,sans-serif",sys:"-apple-system,'Segoe UI',Roboto,sans-serif"};
-var FN={nunito:'Nunito',manrope:'Manrope',comfortaa:'Comfortaa',montserrat:'Montserrat',sys:'Системний'};
-function fontChips(){return Object.keys(FN).map(function(k){return "<button class='chip f-"+k+((SET.font||'nunito')==k?' on':'')+"' data-a='font' data-v='"+k+"'>"+FN[k]+"</button>"}).join(' ')}
+var FT=[
+['nunito','Nunito','Nunito:wght@400;600;700','sans-serif','Прості'],
+['manrope','Manrope','Manrope:wght@400;600;700','sans-serif','Прості'],
+['comfortaa','Comfortaa','Comfortaa:wght@400;600;700','sans-serif','Прості'],
+['montserrat','Montserrat','Montserrat:wght@400;600;700','sans-serif','Прості'],
+['inter','Inter','Inter:wght@400;600;700','sans-serif','Прості'],
+['onest','Onest','Onest:wght@400;600;700','sans-serif','Прості'],
+['golos','Golos Text','Golos+Text:wght@400;600;700','sans-serif','Прості'],
+['rubik','Rubik','Rubik:wght@400;600;700','sans-serif','Прості'],
+['raleway','Raleway','Raleway:wght@400;600;700','sans-serif','Прості'],
+['fira','Fira Sans','Fira+Sans:wght@400;600;700','sans-serif','Прості'],
+['unbounded','Unbounded','Unbounded:wght@400;600;700','sans-serif','Прості'],
+['alt','Montserrat Alternates','Montserrat+Alternates:wght@400;600;700','sans-serif','Прості'],
+['sys','Системний','','sans-serif','Прості'],
+['lora','Lora','Lora:wght@400;600;700','serif','З засічками'],
+['playfair','Playfair Display','Playfair+Display:wght@400;600;700','serif','З засічками'],
+['ptserif','PT Serif','PT+Serif:wght@400;700','serif','З засічками'],
+['caveat','Caveat','Caveat:wght@400;600;700','cursive','Рукописні'],
+['neucha','Neucha','Neucha','cursive','Рукописні'],
+['marck','Marck Script','Marck+Script','cursive','Рукописні'],
+['badscript','Bad Script','Bad+Script','cursive','Рукописні'],
+['pacifico','Pacifico','Pacifico','cursive','Рукописні'],
+['lobster','Lobster','Lobster','cursive','Рукописні']];
+var FONTS={},FN={},LF={};
+FT.forEach(function(f){FN[f[0]]=f[1];FONTS[f[0]]=f[2]?"'"+f[1]+"',-apple-system,'Segoe UI',Roboto,"+f[3]:"-apple-system,'Segoe UI',Roboto,sans-serif"});
+(function(){var st=document.createElement('style');st.textContent=FT.map(function(f){return '.f-'+f[0]+'{font-family:'+FONTS[f[0]]+'}'}).join('');document.head.appendChild(st)})();
+function loadFont(k){var f=FT.filter(function(x){return x[0]==k})[0];if(!f||!f[2]||LF[k])return;LF[k]=1;var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+f[2]+'&display=swap';document.head.appendChild(l)}
+function fontChips(){FT.forEach(function(f){loadFont(f[0])});var h='',g='';FT.forEach(function(f){if(f[4]!=g){g=f[4];h+="<div class='mut' style='width:100%;margin-top:6px'>"+g+"</div>"}h+="<button class='chip f-"+f[0]+((SET.font||'nunito')==f[0]?' on':'')+"' data-a='font' data-v='"+f[0]+"'>"+f[1]+"</button> "});return h}
 var GU={src:null,url:null,pend:null};
 function gifSrc(){if(!IMG.gif)return '';if(GU.src===IMG.gif)return GU.url;if(GU.pend!==IMG.gif){GU.pend=IMG.gif;fetch(IMG.gif).then(function(r){return r.blob()}).then(function(b){GU.url=URL.createObjectURL(b);GU.src=IMG.gif;render()}).catch(function(){})}return IMG.gif}
 function gifV(){var g=gifSrc();return g?'<div class="gifb"><img src="'+g+'" alt=""></div>':''}
