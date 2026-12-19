@@ -159,10 +159,15 @@ function backupV(){
  return `<h2>Резервна копія</h2><div class='card'><div class='mut'>Остання копія: ${last}</div><div class='row' style='margin-top:10px;flex-wrap:wrap'><button class='chip' data-a='bksave'>Зберегти копію</button><button class='chip' data-a='bkload'>Завантажити з копії</button></div>${S.bkm?`<div style='margin-top:10px'>${esc(S.bkm)}</div>`:''}${S.imp?`<div class='card' style='background:var(--soft);margin-top:10px'><div>У копії: тайтлів ${S.imp.items.length}, записів щоденника ${(S.imp.diary||[]).length}. Поточні дані буде замінено.</div><button class='big' data-a='bkapply'>Замінити даними з копії</button><button class='big ghost' data-a='bkcancel'>Скасувати</button></div>`:''}</div>`;
 }
 function bkSave(){
- var name='shche-odnu-'+today()+'.json',blob=new Blob([JSON.stringify({v:1,at:new Date().toISOString(),items:S.items,diary:S.diary,set:SET,log:S.log,img:IMG})],{type:'application/json'});
- var fin=function(){SET.bk=Date.now();saveSet();S.bkm='Копію збережено.';render()};
- var fb=function(){var f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(fin).catch(function(er){if(er&&er.name!='AbortError'){S.bkm='Не вдалося зберегти файл. Спробуй ще раз.';render()}});return}var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();fin()};
- if(window.claude&&claude.use){claude.use('downloads').then(function(d){if(!d)return fb();return d.save({filename:name,data:blob}).then(fin)}).catch(function(er){if(er&&er.code=='declined')return;S.bkm='Не вдалося зберегти файл. Спробуй ще раз.';render()})}else fb();
+ var name='shche-odnu-'+today()+'.json',blob;
+ try{blob=new Blob([JSON.stringify({v:1,at:new Date().toISOString(),items:S.items,diary:S.diary,set:SET,log:S.log,img:IMG})],{type:'application/json'})}catch(e){S.bkm='Не вдалося створити файл копії (можливо, забагато фото). Спробуй ще раз.';render();return}
+ var mb=(blob.size/1048576).toFixed(1).replace('.',',');
+ var fin=function(m){SET.bk=Date.now();saveSet();S.bkm=m||('Копію збережено ('+mb+' МБ). Шукай файл '+name+' у «Завантаженнях».');render()};
+ var dl=function(){try{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},4000);fin()}catch(e){S.bkm='Не вдалося зберегти файл. Спробуй інший браузер.';render()}};
+ var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+ var f=null;try{f=new File([blob],name,{type:'application/json'})}catch(e){}
+ if(ios&&f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(function(){fin('Копію збережено ('+mb+' МБ).')}).catch(function(er){if(er&&er.name=='AbortError')return;dl()});return}
+ dl();
 }
 function bkPick(){var i=$('fb');i.value='';i.click()}
 function bkApply(){var d=S.imp;if(!d)return;
