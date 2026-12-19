@@ -12,12 +12,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Manrope:wght@400;600;700&family=Comfortaa:wght@400;600;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#EFE8D8;--card:#F8F3E6;--ink:#3A2A2A;--mut:#8A7A72;--hd:#6B3A3A;--btn:#6B3A3A;--btnfg:#F9C6D8;--pink:#F9C6D8;--sage:#A3B37A;--soft:#E7DDC6;--hero:#F9C6D8;--herofg:#6B3A3A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241C1C;--card:#322727;--ink:#F3E9DD;--mut:#B3A196;--hd:#F9C6D8;--btn:#F9C6D8;--btnfg:#3A2A2A;--soft:#3A2F2F;--hero:#5A3345;--herofg:#F9C6D8}}
 :root[data-theme="dark"]{--bg:#241C1C;--card:#322727;--ink:#F3E9DD;--mut:#B3A196;--hd:#F9C6D8;--btn:#F9C6D8;--btnfg:#3A2A2A;--soft:#3A2F2F;--hero:#5A3345;--herofg:#F9C6D8}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 var(--ff,"Nunito",-apple-system,"Segoe UI",Roboto,sans-serif);-webkit-tap-highlight-color:transparent}
 main{max-width:520px;margin:0 auto;padding:18px 16px 130px}
 h1{font-size:26px;font-weight:600;color:var(--hd);margin:0;line-height:1.15}
 h2{font-size:16px;font-weight:600;color:var(--hd);margin:20px 0 8px}
@@ -55,6 +57,9 @@ nav .on{background:var(--btn);color:var(--btnfg);font-weight:600}
 .pr input{text-align:center;font-size:20px;font-weight:600}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--hd);outline-offset:2px}
 main{position:relative;z-index:1}
+button{font-family:inherit}
+.f-nunito{font-family:'Nunito',sans-serif}.f-manrope{font-family:'Manrope',sans-serif}.f-comfortaa{font-family:'Comfortaa',sans-serif}.f-montserrat{font-family:'Montserrat',sans-serif}.f-sys{font-family:-apple-system,'Segoe UI',Roboto,sans-serif}
+.gifb{margin:12px 0 2px;border-radius:20px;overflow:hidden}.gifb img{display:block;width:100%;max-height:190px;object-fit:cover}
 .gg{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:14px 8px;margin-top:6px}
 .gc{cursor:pointer;min-width:0}
 .gcv{aspect-ratio:2/3;border-radius:10px;position:relative;display:flex;align-items:center;justify-content:center;font-size:11px;text-align:center;padding:4px;color:#3A2A2A;overflow:hidden;background-size:cover;background-position:center}
@@ -207,7 +212,7 @@ function lum(c){var a=hx(c).map(function(v){v/=255;return v<=.03928?v/12.92:Math
 function applyTheme(){
  var dk=SET.mode=='dark'||SET.mode=='black'||(SET.mode=='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
  var r=document.documentElement,s=r.style,p=PAL[SET.pal]||PAL.cherry,cu=SET.pal=='custom'&&SET.custom,c=SET.custom||'#C99A94';
- r.setAttribute('data-theme',dk?'dark':'light');
+ r.setAttribute('data-theme',dk?'dark':'light');s.setProperty('--ff',FONTS[SET.font]||FONTS.nunito);
  var acc,fg,hd,hero,herofg,prog;
  if(cu){var l=lum(c);
   if(dk){acc=l<.4?mix(c,'#ffffff',.5):c;fg='#2A1F1F';hd=acc;hero=mix(c,'#000000',.55);herofg=acc;prog=acc}
@@ -243,7 +248,7 @@ function dbV(){var d=S.db;if(!d)return '';var h='<h2>З бази</h2>';
  if(!d.list.length)return h+'<div class="mut">У базі нічого не знайдено.</div>';
  return h+'<div class="mut" style="margin-bottom:6px">Джерело: '+d.src+'</div>'+d.list.map(function(x,i){var has=S.items.some(function(t){return t.sid==x.sid});return '<div class="item row" style="cursor:default"><div class="cv" style="'+(x.cover?'background:url('+esc(x.cover)+') center/cover':'background:#E4EAD2')+'"></div><div style="flex:1;min-width:0"><div class="t">'+esc(x.title)+'</div><div class="mut">'+esc(x.info||'')+'</div></div>'+(has?'<span class="mut">Додано</span>':'<button class="plus" data-a="dbadd" data-v="'+i+'" aria-label="Додати до бібліотеки">+</button>')+'</div>'}).join('')}
 function fetchCover(it,u,quiet){if(!u)return Promise.resolve();return fetch(u).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return new Promise(function(ok){proc(b,300,450,.8,function(d){IMG['c:'+it.id]=d;iput('c:'+it.id,d).catch(function(){});ok()})})}).catch(function(){it.curl=u;save()}).then(function(){if(!quiet)refresh()})}
-function addDb(x){if(S.items.some(function(i){return i.sid==x.sid}))return;var it={id:uid(),sid:x.sid,kind:x.kind,type:x.type,title:x.title,orig:x.orig,total:x.total,progress:0,status:'planned',rating:'',fav:false,note:'',source:'',url:'',col:S.items.length,upd:Date.now()};if(it.type=='movie')it.total=1;S.items.push(it);save();fetchCover(it,x.cover)}
+function addDb(x){if(S.items.some(function(i){return i.sid==x.sid}))return;var it={id:uid(),sid:x.sid,kind:x.kind,type:x.type,title:x.title,orig:x.orig,total:x.total,progress:0,status:'planned',rating:'',fav:false,note:'',source:'',url:'',col:S.items.length,upd:Date.now()};if(it.type=='movie')it.total=1;S.items.push(it);SET.last=it.id;saveSet();save();fetchCover(it,x.cover)}
 function nz(s){return String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'')}
 function parseNotes(t){return t.split(/\r?\n/).map(function(l){return l.replace(/^\s*(?:\d+[.)]|[-*•])\s+/,'').trim()}).filter(Boolean).map(function(l){
  var m,ti=l,n=0,tot=0;
@@ -266,6 +271,9 @@ function enrich(){var im=S.im;if(!im||!im.ids||(S.en&&S.en.run))return;var q=im.
   }).catch(function(){S.en.err=true;S.en.run=false;render()})
  })()}
 function iAct(a,v){
+ if(a=='pickgif'){S.gm='';PK={raw:1,key:'gif',done:function(){render()}};var fi=$('fp');fi.value='';fi.click();return 1}
+ if(a=='rmgif'){idel('gif');S.gm='';render();return 1}
+ if(a=='font'){SET.font=v;saveSet();applyTheme();render();return 1}
  if(a=='view'){SET.view=v;saveSet();render();return 1}
  if(a=='cols'){SET.cols=+v;saveSet();render();return 1}
  if(a=='impopen'){S.im={kind:'anime',st:'done',text:'',list:null,ids:[],added:null};S.en=null;render();return 1}
@@ -295,6 +303,18 @@ function iSheet(){var im=S.im,en=S.en;
  h+="<button class='big ghost' data-a='imparse'>Розібрати список</button>";
  if(im.list){h+=im.list.length?"<div class='card' style='margin-top:12px'><div class='t'>Знайдено тайтлів: "+im.list.length+"</div>"+im.list.slice(0,6).map(function(x){return "<div class='mut'>"+esc(x.title)+(x.progress?" · "+x.progress+(x.total?" з "+x.total:""):"")+"</div>"}).join('')+(im.list.length>6?"<div class='mut'>і ще "+(im.list.length-6)+"…</div>":"")+"</div><button class='big' data-a='impgo'>Додати "+im.list.length+" тайтлів</button>":"<div class='mut' style='margin-top:12px'>У списку нічого не знайдено.</div>"}
  return h+"</div></div>"}
+var FONTS={nunito:"'Nunito',-apple-system,'Segoe UI',Roboto,sans-serif",manrope:"'Manrope',-apple-system,'Segoe UI',Roboto,sans-serif",comfortaa:"'Comfortaa',-apple-system,'Segoe UI',Roboto,sans-serif",montserrat:"'Montserrat',-apple-system,'Segoe UI',Roboto,sans-serif",sys:"-apple-system,'Segoe UI',Roboto,sans-serif"};
+var FN={nunito:'Nunito',manrope:'Manrope',comfortaa:'Comfortaa',montserrat:'Montserrat',sys:'Системний'};
+function fontChips(){return Object.keys(FN).map(function(k){return "<button class='chip f-"+k+((SET.font||'nunito')==k?' on':'')+"' data-a='font' data-v='"+k+"'>"+FN[k]+"</button>"}).join(' ')}
+var GU={src:null,url:null,pend:null};
+function gifSrc(){if(!IMG.gif)return '';if(GU.src===IMG.gif)return GU.url;if(GU.pend!==IMG.gif){GU.pend=IMG.gif;fetch(IMG.gif).then(function(r){return r.blob()}).then(function(b){GU.url=URL.createObjectURL(b);GU.src=IMG.gif;render()}).catch(function(){})}return IMG.gif}
+function gifV(){var g=gifSrc();return g?'<div class="gifb"><img src="'+g+'" alt=""></div>':''}
+function gifCard(){return "<h2>Головна сторінка</h2><div class='card'><label style='margin-top:0'>Гіфка або картинка на головній</label><div class='row'>"+(IMG.gif?"<img src='"+gifSrc()+"' alt='' style='width:72px;height:72px;object-fit:cover;border-radius:14px'>":"")+"<div style='flex:1'><button class='chip' data-a='pickgif'>Обрати з галереї</button>"+(IMG.gif?" <button class='chip' data-a='rmgif'>Прибрати</button>":"")+"</div></div>"+(S.gm?"<div style='margin-top:8px'>"+esc(S.gm)+"</div>":"")+"<div class='mut' style='margin-top:8px'>Щоб гіфка рухалась, обирай її через «Огляд» у файлах, а не з фотоплівки. Розмір до 12 МБ.</div></div>"}
+function lastItem(){var it=SET.last&&find(SET.last);if(it)return it;return S.items.slice().sort(byUpd)[0]}
+function lastCard(it){
+ var sp=isM(it)?curS(it):it,pct=+sp.total?Math.min(100,Math.round((+sp.progress||0)/sp.total*100)):0;
+ var bt=isF(it)?((+it.progress||0)>=1?'✓':'○'):'+1';
+ return '<div class="hero row" data-a="open" data-id="'+it.id+'" style="cursor:pointer;margin-top:12px">'+cvh(it,'width:64px;height:92px')+'<div style="flex:1;min-width:0"><div class="mut">Продовжити</div><div class="t" style="font-size:17px">'+esc(it.title)+'</div><div class="mut">'+sub(it)+'</div>'+(+sp.total&&!isF(it)?'<div class="bar" style="background:rgba(255,255,255,.5)"><i style="width:'+pct+'%"></i></div>':'')+'</div><button class="plus" data-a="bump" data-id="'+it.id+'" aria-label="Відмітити прогрес">'+bt+'</button></div>'}
 function profile(){
  var n=S.items.length,an=S.items.filter(function(x){return x.kind=='anime'}).length,dn=S.items.filter(function(x){return x.status=='done'}).length;
  var pc=Object.keys(PAL).map(function(k){return '<button class="sw'+(SET.pal==k?' on':'')+'" data-a="pal" data-v="'+k+'" aria-label="Колір теми '+k+'" style="background:'+PAL[k][0]+'"></button>'}).join('');
@@ -302,7 +322,7 @@ function profile(){
  var tile=function(a,b){return '<div class="card" style="text-align:center"><div class="t" style="font-size:22px">'+a+'</div><div class="mut">'+b+'</div></div>'};
  return '<h1>Профіль</h1><div class="card row" style="margin-top:14px">'+avH(72)+'<div style="flex:1"><label style="margin-top:0">Імʼя</label><input id="nm" type="text" value="'+esc(SET.name)+'" placeholder="Як тебе звати"><button class="chip" style="margin-top:8px" data-a="pickavatar">Змінити фото</button></div></div>'
  +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px">'+tile(n,'Тайтлів')+tile(an,L().a)+tile(dn,'Завершено')+'</div>'
- +statsV()+'<h2>Бібліотека</h2><div class="card"><div class="seg" style="margin-top:0"><button class="'+(SET.lib!='film'?'on':'')+'" data-a="lib" data-v="anime">Аніме та манґа</button><button class="'+(SET.lib=='film'?'on':'')+'" data-a="lib" data-v="film">Фільми та книги</button></div><div class="mut" style="margin-top:8px">Змінює назви розділів і підписи. Твої тайтли не зникають.</div><label>Вигляд бібліотеки</label><div class="seg" style="margin-top:0"><button class="'+(SET.view=='list'?'':'on')+'" data-a="view" data-v="grid">Сітка</button><button class="'+(SET.view=='list'?'on':'')+'" data-a="view" data-v="list">Список</button></div>'+(SET.view=='list'?'':'<label>Колонок у сітці</label><div class="seg" style="grid-template-columns:repeat(3,1fr);margin-top:0">'+[3,4,5].map(function(n){return '<button class="'+((SET.cols||4)==n?'on':'')+'" data-a="cols" data-v="'+n+'">'+n+'</button>'}).join('')+'</div>')+'</div><h2>Оформлення</h2><div class="card"><label style="margin-top:0">Режим</label><div class="seg" style="grid-template-columns:repeat(4,1fr);margin-top:0">'+md+'</div><label>Колір теми</label><div class="row" style="gap:10px;flex-wrap:wrap">'+pc+'</div><label>Шпалери</label><div class="row">'+(IMG.wp?'<div class="cv" style="width:56px;height:80px;background:url('+IMG.wp+') center/cover"></div>':'')+'<div style="flex:1"><button class="chip" data-a="pickwp">Обрати з галереї</button>'+(IMG.wp?' <button class="chip" data-a="rmwp">Прибрати</button>':'')+'</div></div>'+(IMG.wp?'<label>Затемнення</label><input type="range" min="0" max="80" value="'+SET.dim+'" data-s="dim"><label>Розмиття</label><input type="range" min="0" max="40" value="'+SET.blur+'" data-s="blur"><label>Прозорість карток</label><input type="range" min="0" max="65" value="'+(SET.op==null?22:SET.op)+'" data-s="op">':'')+'</div>'+importV()+backupV()+pinV();
+ +statsV()+'<h2>Бібліотека</h2><div class="card"><div class="seg" style="margin-top:0"><button class="'+(SET.lib!='film'?'on':'')+'" data-a="lib" data-v="anime">Аніме та манґа</button><button class="'+(SET.lib=='film'?'on':'')+'" data-a="lib" data-v="film">Фільми та книги</button></div><div class="mut" style="margin-top:8px">Змінює назви розділів і підписи. Твої тайтли не зникають.</div><label>Вигляд бібліотеки</label><div class="seg" style="margin-top:0"><button class="'+(SET.view=='list'?'':'on')+'" data-a="view" data-v="grid">Сітка</button><button class="'+(SET.view=='list'?'on':'')+'" data-a="view" data-v="list">Список</button></div>'+(SET.view=='list'?'':'<label>Колонок у сітці</label><div class="seg" style="grid-template-columns:repeat(3,1fr);margin-top:0">'+[3,4,5].map(function(n){return '<button class="'+((SET.cols||4)==n?'on':'')+'" data-a="cols" data-v="'+n+'">'+n+'</button>'}).join('')+'</div>')+'</div><h2>Оформлення</h2><div class="card"><label style="margin-top:0">Режим</label><div class="seg" style="grid-template-columns:repeat(4,1fr);margin-top:0">'+md+'</div><label>Шрифт</label><div class="row" style="gap:6px;flex-wrap:wrap">'+fontChips()+'</div><label>Колір теми</label><div class="row" style="gap:10px;flex-wrap:wrap">'+pc+'</div><label>Шпалери</label><div class="row">'+(IMG.wp?'<div class="cv" style="width:56px;height:80px;background:url('+IMG.wp+') center/cover"></div>':'')+'<div style="flex:1"><button class="chip" data-a="pickwp">Обрати з галереї</button>'+(IMG.wp?' <button class="chip" data-a="rmwp">Прибрати</button>':'')+'</div></div>'+(IMG.wp?'<label>Затемнення</label><input type="range" min="0" max="80" value="'+SET.dim+'" data-s="dim"><label>Розмиття</label><input type="range" min="0" max="40" value="'+SET.blur+'" data-s="blur"><label>Прозорість карток</label><input type="range" min="0" max="65" value="'+(SET.op==null?22:SET.op)+'" data-s="op">':'')+'</div>'+gifCard()+importV()+backupV()+pinV();
 }
 var ST={current:['Дивлюсь','Читаю'],waiting:[null,'Чекаю глав'],planned:['Планую','Планую'],done:['Завершено','Завершено'],paused:['Пауза','Пауза'],dropped:['Покинуто','Покинуто'],again:['Передивляюсь','Перечитую']};
 var COL=['#F9C6D8','#A3B37A','#FBE3EC','#E4EAD2','#B5D4F4','#FAC775'];
@@ -354,7 +374,7 @@ function progBlock(it){
 }
 function sub(it){if(isF(it))return (+it.progress||0)>=1?'Переглянуто':'Не переглянуто';if(isM(it)){var s=curS(it);return 'С'+(s.n||1)+' · серія '+(+s.progress||0)+(+s.total?' з '+s.total:'')}return unit(it)+' '+it.progress+(it.total?' з '+it.total:'')}
 
-function bump(it,d){var b0=+it.progress||0;if(isF(it))togF(it);else if(isM(it))bumpM(it,d);else bump0(it,d);logP(it,(+it.progress||0)-b0)}
+function bump(it,d){SET.last=it.id;saveSet();var b0=+it.progress||0;if(isF(it))togF(it);else if(isM(it))bumpM(it,d);else bump0(it,d);logP(it,(+it.progress||0)-b0)}
 function bump0(it,d){
   it.progress=Math.max(0,(+it.progress||0)+d);it.upd=Date.now();
   if(d>0){if(it.status=='waiting'||it.status=='planned'||it.status=='paused')it.status='current';
@@ -387,13 +407,7 @@ function homeBody(){
     return '<h2>Знайдено в бібліотеці</h2>'+(m.length?m.map(row).join(''):'<div class="mut">Такого тайтла ще немає.</div>')+dbV()+'<button class="big" data-a="addq">Додати «'+esc(S.q.trim())+'»</button>';
   }
   if(!S.items.length)return '<div class="empty">Тут поки порожньо.<br>Додай перший тайтл, і він зʼявиться тут.<button class="big" data-a="addopen">Додати тайтл</button></div>';
-  var cur=S.items.filter(function(x){return x.status=='current'}).sort(byUpd);
-  var wt=S.items.filter(function(x){return x.status=='waiting'}).sort(byUpd);
-  var h='';
-  if(cur.length)h+='<h2>Зараз у процесі</h2>'+cur.slice(0,8).map(row).join('');
-  else h+='<div class="card mut">Нічого зараз не дивишся й не читаєш. Обери тайтл у бібліотеці.</div>';
-  if(wt.length)h+='<h2>'+L().wt+'</h2>'+wt.map(row).join('');
-  return h;
+  return gifV()+(lastItem()?lastCard(lastItem()):'');
 }
 function home(){
   return '<div class="row" style="justify-content:space-between"><div><div class="mut hm">Вітаю'+(SET.name?', '+esc(SET.name):'')+'</div><h1>Ще одну</h1></div>'+avH(42)+'</div><div style="margin:14px 0 4px"><input id="q" type="search" placeholder="Знайти або додати тайтл" value="'+esc(S.q)+'" autocomplete="off"></div>'+bkNote()+'<div id="res">'+homeBody()+'</div>';
@@ -461,7 +475,7 @@ document.addEventListener('click',function(e){
   if(a=='rmcover'){idel('c:'+id);render();return}
   if(a=='pal'||a=='mode'){SET[a=='pal'?'pal':'mode']=v;saveSet();applyTheme();render();return}
   if(a=='bump'){e.stopPropagation();bump(it,1);render();return}
-  if(a=='open'){S.open=id;S.del=false;render();return}
+  if(a=='open'){SET.last=id;saveSet();S.open=id;S.del=false;render();return}
   if(a=='close'){S.open=null;S.del=false;render();return}
   if(a=='tab'){S.tab=v;render();return}
   if(a=='kind'){S.kind=v;S.flt='all';render();return}
@@ -481,7 +495,7 @@ document.addEventListener('click',function(e){
     var item={id:Date.now().toString(36),kind:k,type:ty,title:title,total:tot,progress:0,status:stt,rating:'',fav:false,note:'',source:$('nsrc').value,url:'',col:S.items.length,upd:Date.now()};
     if(ty=='multi'){item.seasons=[{n:1,total:tot,progress:0}];item.cs=0;sync(item)}
     if(ty=='movie')item.total=1;
-    S.items.push(item);
+    S.items.push(item);SET.last=item.id;saveSet();
     save();S.add=false;S.q='';render();return;
   }
 });
@@ -505,7 +519,7 @@ document.addEventListener('input',function(e){
 });
 document.addEventListener('change',function(e){
   var t=e.target;
-  if(t.id=='fp'){var f=t.files&&t.files[0];if(!f||!PK)return;var k=PK;proc(f,k.w,k.h,k.q,function(u){IMG[k.key]=u;iput(k.key,u).catch(function(){});k.done()});return}
+  if(t.id=='fp'){var f=t.files&&t.files[0];if(!f||!PK)return;var k=PK;if(k.raw){if(f.size>12*1048576){S.gm='Файл завеликий (понад 12 МБ). Обери меншу.';render();return}S.gm='';var fr=new FileReader();fr.onload=function(){IMG[k.key]=fr.result;iput(k.key,fr.result).catch(function(){});k.done()};fr.readAsDataURL(f);return}proc(f,k.w,k.h,k.q,function(u){IMG[k.key]=u;iput(k.key,u).catch(function(){});k.done()});return}
   if(t.id=='fb'){var g=t.files&&t.files[0];if(!g)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!Array.isArray(d.items))throw 0;S.imp=d;S.bkm=''}catch(e){S.imp=null;S.bkm='Це не схоже на файл резервної копії.'}render()};r.readAsText(g);return}
   if(t.id=='ims'){S.im.st=t.value;return}
   if(t.id=='nty'){S.nt=$('nt').value;S.nty=t.value;render();return}
