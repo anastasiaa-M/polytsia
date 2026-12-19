@@ -392,6 +392,7 @@ function sheet(){
   var rt=opts([['','Без оцінки']].concat([10,9,8,7,6,5,4,3,2,1].map(function(n){return [n,n+' / 10']})),it.rating||'');
   var sr=opts(srcs(it.kind).map(function(s){return [s,s||'Не вказано']}),it.source||'');
   return '<div class="ov" data-a="close"><div class="sh" data-stop="1"><div class="row" style="justify-content:space-between"><h1 style="font-size:21px">'+esc(it.title)+'</h1><button class="chip" data-a="close">Закрити</button></div>'
+  +'<label>Назва</label><input type="text" value="'+esc(it.title)+'" data-f="title" data-id="'+it.id+'">'
   +'<label>Обкладинка</label><div class="row">'+cvh(it,'width:64px;height:92px')+'<div style="flex:1"><button class="chip" data-a="pickcover" data-id="'+it.id+'">Обрати з галереї</button>'+(IMG['c:'+it.id]?' <button class="chip" data-a="rmcover" data-id="'+it.id+'">Прибрати</button>':'')+'</div></div>'
   +progBlock(it)
   +'<label>Статус</label><select data-f="status" data-id="'+it.id+'">'+st+'</select>'
@@ -471,6 +472,7 @@ document.addEventListener('input',function(e){
   if(t.dataset&&t.dataset.f&&(t.tagName=='INPUT'||t.tagName=='TEXTAREA')){
     var it=find(t.dataset.id);if(!it)return;
     var f=t.dataset.f;
+    if(f=='title'){if(t.value.trim()){it.title=t.value;save()}return}
     if(f=='sp'||f=='stot'){var ss=curS(it);ss[f=='sp'?'progress':'total']=Math.max(0,parseInt(t.value,10)||0);sync(it);it.upd=Date.now();save();return}
     if(f=='progress'||f=='total')it[f]=Math.max(0,parseInt(t.value,10)||0);else it[f]=t.value;
     it.upd=Date.now();save();
