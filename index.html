@@ -18,7 +18,7 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241C1C;--card:#322727;--ink:#F3E9DD;--mut:#B3A196;--hd:#F9C6D8;--btn:#F9C6D8;--btnfg:#3A2A2A;--soft:#3A2F2F;--hero:#5A3345;--herofg:#F9C6D8}}
 :root[data-theme="dark"]{--bg:#241C1C;--card:#322727;--ink:#F3E9DD;--mut:#B3A196;--hd:#F9C6D8;--btn:#F9C6D8;--btnfg:#3A2A2A;--soft:#3A2F2F;--hero:#5A3345;--herofg:#F9C6D8}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:15px/1.4 var(--ff,"Nunito",-apple-system,"Segoe UI",Roboto,sans-serif);-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 var(--ff,"PT Serif",Georgia,"Times New Roman",serif);-webkit-tap-highlight-color:transparent}
 main{max-width:520px;margin:0 auto;padding:18px 16px 130px}
 h1{font-size:26px;font-weight:600;color:var(--hd);margin:0;line-height:1.15}
 h2{font-size:16px;font-weight:600;color:var(--hd);margin:20px 0 8px}
@@ -211,7 +211,7 @@ function lum(c){var a=hx(c).map(function(v){v/=255;return v<=.03928?v/12.92:Math
 function applyTheme(){
  var dk=SET.mode=='dark'||SET.mode=='black'||(SET.mode=='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
  var r=document.documentElement,s=r.style,p=PAL[SET.pal]||PAL.cherry,cu=SET.pal=='custom'&&SET.custom,c=SET.custom||'#C99A94';
- r.setAttribute('data-theme',dk?'dark':'light');s.setProperty('--ff',FONTS[SET.font]||FONTS.nunito);loadFont(SET.font||'nunito');
+ r.setAttribute('data-theme',dk?'dark':'light');s.setProperty('--ff',FONTS.ptserif);loadFont('ptserif');
  var acc,fg,hd,hero,herofg,prog;
  if(cu){var l=lum(c);
   if(dk){acc=l<.4?mix(c,'#ffffff',.5):c;fg='#2A1F1F';hd=acc;hero=mix(c,'#000000',.55);herofg=acc;prog=acc}
@@ -272,7 +272,6 @@ function enrich(){var im=S.im;if(!im||!im.ids||(S.en&&S.en.run))return;var q=im.
 function iAct(a,v){
  if(a=='pickgif'){S.gm='';PK={raw:1,key:'gif',done:function(){render()}};var fi=$('fp');fi.value='';fi.click();return 1}
  if(a=='rmgif'){idel('gif');S.gm='';render();return 1}
- if(a=='font'){SET.font=v;saveSet();applyTheme();render();return 1}
  if(a=='view'){SET.view=v;saveSet();render();return 1}
  if(a=='cols'){SET.cols=+v;saveSet();render();return 1}
  if(a=='impopen'){S.im={kind:'anime',st:'done',text:'',list:null,ids:[],added:null};S.en=null;render();return 1}
@@ -302,31 +301,10 @@ function iSheet(){var im=S.im,en=S.en;
  h+="<button class='big ghost' data-a='imparse'>Розібрати список</button>";
  if(im.list){h+=im.list.length?"<div class='card' style='margin-top:12px'><div class='t'>Знайдено тайтлів: "+im.list.length+"</div>"+im.list.slice(0,6).map(function(x){return "<div class='mut'>"+esc(x.title)+(x.progress?" · "+x.progress+(x.total?" з "+x.total:""):"")+"</div>"}).join('')+(im.list.length>6?"<div class='mut'>і ще "+(im.list.length-6)+"…</div>":"")+"</div><button class='big' data-a='impgo'>Додати "+im.list.length+" тайтлів</button>":"<div class='mut' style='margin-top:12px'>У списку нічого не знайдено.</div>"}
  return h+"</div></div>"}
-var FT=[
-['nunito','Nunito','Nunito:wght@400;600;700','sans-serif','Прості'],
-['manrope','Manrope','Manrope:wght@400;600;700','sans-serif','Прості'],
-['comfortaa','Comfortaa','Comfortaa:wght@400;600;700','sans-serif','Прості'],
-['montserrat','Montserrat','Montserrat:wght@400;600;700','sans-serif','Прості'],
-['inter','Inter','Inter:wght@400;600;700','sans-serif','Прості'],
-['onest','Onest','Onest:wght@400;600;700','sans-serif','Прості'],
-['golos','Golos Text','Golos+Text:wght@400;600;700','sans-serif','Прості'],
-['rubik','Rubik','Rubik:wght@400;600;700','sans-serif','Прості'],
-['raleway','Raleway','Raleway:wght@400;600;700','sans-serif','Прості'],
-['fira','Fira Sans','Fira+Sans:wght@400;600;700','sans-serif','Прості'],
-['unbounded','Unbounded','Unbounded:wght@400;600;700','sans-serif','Прості'],
-['alt','Montserrat Alternates','Montserrat+Alternates:wght@400;600;700','sans-serif','Прості'],
-['sys','Системний','','sans-serif','Прості'],
-['lora','Lora','Lora:wght@400;600;700','serif','З засічками'],
-['playfair','Playfair Display','Playfair+Display:wght@400;600;700','serif','З засічками'],
-['ptserif','PT Serif','PT+Serif:wght@400;700','serif','З засічками'],
-['caveat','Caveat','Caveat:wght@400;600;700','cursive','Рукописні'],
-['neucha','Neucha','Neucha','cursive','Рукописні'],
-['marck','Marck Script','Marck+Script','cursive','Рукописні'],
-['badscript','Bad Script','Bad+Script','cursive','Рукописні'],
-['pacifico','Pacifico','Pacifico','cursive','Рукописні'],
-['lobster','Lobster','Lobster','cursive','Рукописні']];
+var FT=[['ptserif','PT Serif','PT+Serif:wght@400;700','serif','Основний']];
 var FONTS={},FN={},LF={};
 FT.forEach(function(f){FN[f[0]]=f[1];FONTS[f[0]]=f[2]?"'"+f[1]+"',-apple-system,'Segoe UI',Roboto,"+f[3]:"-apple-system,'Segoe UI',Roboto,sans-serif"});
+FONTS.ptserif="'PT Serif',Georgia,'Times New Roman',serif";
 (function(){var st=document.createElement('style');st.textContent=FT.map(function(f){return '.f-'+f[0]+'{font-family:'+FONTS[f[0]]+'}'}).join('');document.head.appendChild(st)})();
 function loadFont(k){var f=FT.filter(function(x){return x[0]==k})[0];if(!f||!f[2]||LF[k])return;LF[k]=1;var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+f[2]+'&display=swap';document.head.appendChild(l)}
 function fontChips(){FT.forEach(function(f){loadFont(f[0])});var h='',g='';FT.forEach(function(f){if(f[4]!=g){g=f[4];h+="<div class='mut' style='width:100%;margin-top:6px'>"+g+"</div>"}h+="<button class='chip f-"+f[0]+((SET.font||'nunito')==f[0]?' on':'')+"' data-a='font' data-v='"+f[0]+"'>"+f[1]+"</button> "});return h}
@@ -346,7 +324,7 @@ function profile(){
  var tile=function(a,b){return '<div class="card" style="text-align:center"><div class="t" style="font-size:22px">'+a+'</div><div class="mut">'+b+'</div></div>'};
  return '<h1>Профіль</h1><div class="card row" style="margin-top:14px">'+avH(72)+'<div style="flex:1"><label style="margin-top:0">Імʼя</label><input id="nm" type="text" value="'+esc(SET.name)+'" placeholder="Як тебе звати"><button class="chip" style="margin-top:8px" data-a="pickavatar">Змінити фото</button></div></div>'
  +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px">'+tile(n,'Тайтлів')+tile(an,L().a)+tile(dn,'Завершено')+'</div>'
- +statsV()+'<h2>Бібліотека</h2><div class="card"><div class="seg" style="margin-top:0"><button class="'+(SET.lib!='film'?'on':'')+'" data-a="lib" data-v="anime">Аніме та манґа</button><button class="'+(SET.lib=='film'?'on':'')+'" data-a="lib" data-v="film">Фільми та книги</button></div><div class="mut" style="margin-top:8px">Змінює назви розділів і підписи. Твої тайтли не зникають.</div><label>Вигляд бібліотеки</label><div class="seg" style="margin-top:0"><button class="'+(SET.view=='list'?'':'on')+'" data-a="view" data-v="grid">Сітка</button><button class="'+(SET.view=='list'?'on':'')+'" data-a="view" data-v="list">Список</button></div>'+(SET.view=='list'?'':'<label>Колонок у сітці</label><div class="seg" style="grid-template-columns:repeat(3,1fr);margin-top:0">'+[3,4,5].map(function(n){return '<button class="'+((SET.cols||4)==n?'on':'')+'" data-a="cols" data-v="'+n+'">'+n+'</button>'}).join('')+'</div>')+'</div><h2>Оформлення</h2><div class="card"><label style="margin-top:0">Режим</label><div class="seg" style="grid-template-columns:repeat(4,1fr);margin-top:0">'+md+'</div><label>Шрифт</label><div class="row" style="gap:6px;flex-wrap:wrap">'+fontChips()+'</div><label>Колір теми</label><div class="row" style="gap:10px;flex-wrap:wrap">'+pc+'</div><label>Шпалери</label><div class="row">'+(IMG.wp?'<div class="cv" style="width:56px;height:80px;background:url('+IMG.wp+') center/cover"></div>':'')+'<div style="flex:1"><button class="chip" data-a="pickwp">Обрати з галереї</button>'+(IMG.wp?' <button class="chip" data-a="rmwp">Прибрати</button>':'')+'</div></div>'+(IMG.wp?'<label>Затемнення</label><input type="range" min="0" max="80" value="'+SET.dim+'" data-s="dim"><label>Розмиття</label><input type="range" min="0" max="40" value="'+SET.blur+'" data-s="blur"><label>Прозорість карток</label><input type="range" min="0" max="65" value="'+(SET.op==null?22:SET.op)+'" data-s="op">':'')+'</div>'+gifCard()+importV()+backupV()+pinV();
+ +statsV()+'<h2>Бібліотека</h2><div class="card"><div class="seg" style="margin-top:0"><button class="'+(SET.lib!='film'?'on':'')+'" data-a="lib" data-v="anime">Аніме та манґа</button><button class="'+(SET.lib=='film'?'on':'')+'" data-a="lib" data-v="film">Фільми та книги</button></div><div class="mut" style="margin-top:8px">Змінює назви розділів і підписи. Твої тайтли не зникають.</div><label>Вигляд бібліотеки</label><div class="seg" style="margin-top:0"><button class="'+(SET.view=='list'?'':'on')+'" data-a="view" data-v="grid">Сітка</button><button class="'+(SET.view=='list'?'on':'')+'" data-a="view" data-v="list">Список</button></div>'+(SET.view=='list'?'':'<label>Колонок у сітці</label><div class="seg" style="grid-template-columns:repeat(3,1fr);margin-top:0">'+[3,4,5].map(function(n){return '<button class="'+((SET.cols||4)==n?'on':'')+'" data-a="cols" data-v="'+n+'">'+n+'</button>'}).join('')+'</div>')+'</div><h2>Оформлення</h2><div class="card"><label style="margin-top:0">Режим</label><div class="seg" style="grid-template-columns:repeat(4,1fr);margin-top:0">'+md+'</div><label>Колір теми</label><div class="row" style="gap:10px;flex-wrap:wrap">'+pc+'</div><label>Шпалери</label><div class="row">'+(IMG.wp?'<div class="cv" style="width:56px;height:80px;background:url('+IMG.wp+') center/cover"></div>':'')+'<div style="flex:1"><button class="chip" data-a="pickwp">Обрати з галереї</button>'+(IMG.wp?' <button class="chip" data-a="rmwp">Прибрати</button>':'')+'</div></div>'+(IMG.wp?'<label>Затемнення</label><input type="range" min="0" max="80" value="'+SET.dim+'" data-s="dim"><label>Розмиття</label><input type="range" min="0" max="40" value="'+SET.blur+'" data-s="blur"><label>Прозорість карток</label><input type="range" min="0" max="65" value="'+(SET.op==null?22:SET.op)+'" data-s="op">':'')+'</div>'+gifCard()+importV()+backupV()+pinV();
 }
 var ST={current:['Дивлюсь','Читаю'],waiting:[null,'Чекаю глав'],planned:['Планую','Планую'],done:['Завершено','Завершено'],paused:['Пауза','Пауза'],dropped:['Покинуто','Покинуто'],again:['Передивляюсь','Перечитую']};
 var COL=['#F9C6D8','#A3B37A','#FBE3EC','#E4EAD2','#B5D4F4','#FAC775'];
